@@ -42,8 +42,23 @@ export const PosterCard = forwardRef<HTMLDivElement, PosterCardProps>(({ purchas
               <span className="font-script" style={{ fontSize: u(38), marginRight: u(8) }}>to</span>
               <span className="font-display" style={{ fontSize: u(fit(lineOne, 46, 250)), lineHeight: 0.95 }}>{lineOne}</span>
             </div>
-            <div className="font-display whitespace-nowrap" style={{ fontSize: u(fit(lineTwo, 80)), lineHeight: 0.9 }}>
-              {lineTwo}
+            {/* Last line: red underline under the words, then a big brush exclamation mark.
+                Sized as if the mark were one more letter, so it never runs off the poster. */}
+            <div
+              className="font-display whitespace-nowrap flex items-end"
+              style={{ fontSize: u(fit(`${lineTwo}!`, 70, 300)), lineHeight: 0.9, paddingBottom: u(12) }}
+            >
+              <span className="relative">
+                {lineTwo}
+                <span
+                  aria-hidden
+                  className="absolute left-0 right-0 bg-rally rounded-full"
+                  style={{ bottom: u(-9), height: u(7), transform: "rotate(-0.6deg)" }}
+                />
+              </span>
+              <span className="font-script inline-block" style={{ fontSize: "1.45em", lineHeight: 0.62, marginLeft: u(5) }}>
+                !
+              </span>
             </div>
           </div>
 
