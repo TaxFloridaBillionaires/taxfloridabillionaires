@@ -1,3 +1,7 @@
+# Spending groups
+
+- [x] List Pre-K Teacher Salary and School Counselors under Protecting Jobs and include both in Schools first and Jobs first; verified in the browser and with 12 passing tests.
+
 # Poster redesign and sharing
 
 - [x] Blue, red and white poster look with new lettering across every page; checked in a browser on desktop and phone widths.

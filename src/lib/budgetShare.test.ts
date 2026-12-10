@@ -84,6 +84,23 @@ describe("starter budgets", () => {
   });
 });
 
+describe("school staff grouping", () => {
+  it("lists pre-K teachers and school counselors under Protecting Jobs", () => {
+    for (const id of ["prek_teacher_salary", "school_counselor"]) {
+      expect(spendingItems.find((item) => item.id === id)?.category).toBe("jobs");
+    }
+  });
+
+  it("includes both in the Schools first and Jobs first starter budgets", () => {
+    const budget = budgetMillionsFor(2, 1664);
+    for (const starterId of ["education", "jobs"] as const) {
+      const purchases = buildStarter(starterId, budget);
+      expect(purchases.prek_teacher_salary).toBeGreaterThan(0);
+      expect(purchases.school_counselor).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe("impact lines", () => {
   it("multiplies units and pluralizes", () => {
     const lines = impactLines({ school_meals: 90, homelessness_program: 3, medicaid_gap: 2 });

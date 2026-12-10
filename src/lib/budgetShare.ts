@@ -110,9 +110,9 @@ export const decodeBudget = (
 
 /** One-tap starting points: each splits the budget across a few items by share. */
 export const starterBudgets: { id: BudgetType; split: [string, number][] }[] = [
-  { id: "education", split: [["prek_classroom", 0.3], ["child_care_subsidy", 0.25], ["school_meals", 0.2], ["afterschool_site", 0.15], ["school_counselor", 0.1]] },
+  { id: "education", split: [["prek_classroom", 0.3], ["prek_teacher_salary", 0.1], ["child_care_subsidy", 0.2], ["school_meals", 0.15], ["afterschool_site", 0.15], ["school_counselor", 0.1]] },
   { id: "healthcare", split: [["medicaid_gap", 0.4], ["medicaid_enrollee", 0.3], ["community_health_center", 0.15], ["mobile_crisis_team", 0.1], ["school_nurse", 0.05]] },
-  { id: "jobs", split: [["save_teacher_jobs", 0.4], ["save_healthcare_jobs", 0.3], ["first_responder_retention", 0.25], ["park_rangers", 0.05]] },
+  { id: "jobs", split: [["prek_teacher_salary", 0.15], ["school_counselor", 0.1], ["save_teacher_jobs", 0.3], ["save_healthcare_jobs", 0.25], ["first_responder_retention", 0.15], ["park_rangers", 0.05]] },
   { id: "infrastructure", split: [["flood_resilience", 0.3], ["power_grid", 0.2], ["clean_water", 0.2], ["public_transit", 0.2], ["shelter_retrofit", 0.1]] },
   { id: "housing", split: [["affordable_housing", 0.6], ["home_hardening", 0.25], ["homelessness_program", 0.15]] },
   { id: "mixed", split: [["prek_classroom", 0.2], ["medicaid_enrollee", 0.2], ["save_teacher_jobs", 0.2], ["flood_resilience", 0.2], ["affordable_housing", 0.2]] },
