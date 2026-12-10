@@ -37,3 +37,8 @@
 - [x] Confirm taxfloridabillionaires.com as GitHub Pages custom domain; HTTP serves the built app from GitHub.
 - [x] Enable HTTPS when available — certificate issued Nov 2 2026; Enforce HTTPS on; http redirects to https://www.
 - [x] Add the www CNAME at Namecheap — user added www → taxfloridabillionaires.github.io; apex and www both resolve to GitHub Pages.
+# Billionaire list refresh (Dec 2026)
+
+- [x] Removed non-residents and the deceased, refreshed fortunes to Forbes Dec 10 2026, homepage count set to 138.
+- [ ] Adding the Forbes-listed Florida billionaires not yet tracked waits on the user answering the open question.
+- [ ] Homepage still shows $1.4T while the tracked list totals $1.28T (Forbes statewide: $1.49T); waits on the user choosing which figure to show.

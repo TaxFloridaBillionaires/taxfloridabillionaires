@@ -33,7 +33,7 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
     },
     {
       q: "How many billionaires live in Florida?",
-      a: `Florida is home to more than 100 billionaires. The ${ranked.length} wealthiest tracked here hold about $${(totalBillionaireWealth / 1000).toFixed(2)} trillion in combined net worth.`,
+      a: `Forbes counted 138 billionaires living in Florida in October 2026. The ${ranked.length} tracked here hold about $${(totalBillionaireWealth / 1000).toFixed(2)} trillion in combined net worth.`,
     },
     {
       q: "Why do so many billionaires move to Florida?",
