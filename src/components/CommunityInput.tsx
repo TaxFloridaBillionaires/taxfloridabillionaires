@@ -80,20 +80,19 @@ export const CommunityInput = () => {
   return (
     <div className="mb-10">
       <h3 className="font-display text-3xl md:text-4xl text-foreground mb-4 flex items-center gap-3">
-        <span className="w-3 h-3 rounded-full bg-gold" />
+        <span className="w-3 h-3 rounded-full bg-primary" />
         Community Input
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Add Suggestion Card */}
         <motion.button
           onClick={() => setIsOpen(true)}
-          className="group bg-card border border-border rounded-sm p-8 md:p-10 flex flex-col items-center justify-center gap-3 transition-all duration-300 hover:border-[hsl(50,90%,60%)]/40 cursor-pointer text-center min-h-[180px] relative overflow-hidden"
+          className="group bg-card border border-border rounded-sm p-8 md:p-10 flex flex-col items-center justify-center gap-3 transition-all duration-300 hover:border-foreground cursor-pointer text-center min-h-[180px] relative overflow-hidden"
           whileHover={{ scale: 1.01 }}
           whileTap={{ scale: 0.99 }}
         >
-          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br from-[hsl(50,80%,55%)]/10 via-[hsl(48,70%,45%)]/5 to-transparent" />
-          <div className="relative z-10 w-14 h-14 rounded-full border-2 border-dashed border-muted-foreground/30 group-hover:border-[hsl(50,90%,60%)] flex items-center justify-center transition-colors duration-300">
-            <Plus className="w-7 h-7 text-muted-foreground/50 group-hover:text-[hsl(50,90%,60%)] transition-colors duration-300" />
+          <div className="relative z-10 w-14 h-14 rounded-full border-2 border-dashed border-muted-foreground/30 group-hover:border-foreground flex items-center justify-center transition-colors duration-300">
+            <Plus className="w-7 h-7 text-muted-foreground/50 group-hover:text-foreground transition-colors duration-300" />
           </div>
           <p className="relative z-10 text-muted-foreground group-hover:text-foreground font-semibold text-lg md:text-xl transition-colors duration-300">
             Suggest Something
@@ -118,11 +117,11 @@ export const CommunityInput = () => {
               type="email"
               required
               placeholder="your@email.com"
-              className="flex-1 h-10 rounded-sm border border-border bg-muted px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--gold))]"
+              className="flex-1 h-10 rounded-sm border border-border bg-muted px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             />
             <button
               type="submit"
-              className="px-4 h-10 rounded-sm gradient-gold text-background font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap"
+              className="px-4 h-10 rounded-sm bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity whitespace-nowrap"
             >
               Keep in touch
             </button>
@@ -147,11 +146,11 @@ export const CommunityInput = () => {
               onClick={(e) => e.stopPropagation()}
               className="bg-card border border-border rounded-sm w-full max-w-md overflow-hidden"
             >
-              <div className="gradient-gold px-6 py-4 flex items-center justify-between">
-                <h3 className="text-xl tracking-wide text-background" style={{ fontFamily: "'Bebas Neue', sans-serif" }}>
+              <div className="bg-primary px-6 py-4 flex items-center justify-between">
+                <h3 className="text-xl tracking-wide text-primary-foreground">
                   SUGGEST A SPENDING IDEA
                 </h3>
-                <button onClick={() => setIsOpen(false)} className="text-background/70 hover:text-background">
+                <button onClick={() => setIsOpen(false)} className="text-primary-foreground/70 hover:text-primary-foreground">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -163,7 +162,7 @@ export const CommunityInput = () => {
                     animate={{ opacity: 1, y: 0 }}
                     className="flex flex-col items-center gap-3 py-8 text-center"
                   >
-                    <CheckCircle className="w-12 h-12 text-[hsl(var(--emerald))]" />
+                    <CheckCircle className="w-12 h-12 text-foreground" />
                     <p className="text-foreground font-semibold text-lg">Thanks for your idea!</p>
                     <p className="text-muted-foreground text-sm">We'll review it for future updates.</p>
                   </motion.div>
@@ -179,7 +178,7 @@ export const CommunityInput = () => {
                         required
                         rows={3}
                         placeholder="e.g. Fund public transit expansion, create a statewide mental health hotline..."
-                        className="w-full rounded-sm border border-border bg-muted px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--gold))] resize-none"
+                        className="w-full rounded-sm border border-border bg-muted px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring resize-none"
                       />
                     </div>
 
@@ -192,7 +191,7 @@ export const CommunityInput = () => {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="your@email.com"
-                        className="w-full h-10 rounded-sm border border-border bg-muted px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-[hsl(var(--gold))]"
+                        className="w-full h-10 rounded-sm border border-border bg-muted px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                       />
                       <p className="text-muted-foreground/60 text-xs mt-1">
                         Get updates on the fight for billionaire accountability in FL.
@@ -200,13 +199,13 @@ export const CommunityInput = () => {
                     </div>
 
                     {errorMsg && (
-                      <p className="text-destructive text-sm">{errorMsg}</p>
+                      <p className="text-foreground font-semibold text-sm">{errorMsg}</p>
                     )}
 
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full h-10 rounded-sm gradient-gold text-background font-semibold text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="w-full h-10 rounded-sm bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       <Send className="w-4 h-4" />
                       {submitting ? "Submitting..." : "Submit Idea"}

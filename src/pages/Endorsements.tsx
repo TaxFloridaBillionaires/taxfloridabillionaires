@@ -231,10 +231,10 @@ const Endorsements = () => {
       />
 
       <header className="px-6 pt-10 pb-6 max-w-6xl mx-auto">
-        <Link to="/" className="text-muted-foreground hover:text-gold text-xs uppercase tracking-widest">
+        <Link to="/" className="text-muted-foreground hover:text-foreground text-xs uppercase tracking-widest">
           ← Back to the game
         </Link>
-        <h1 className="font-display text-6xl md:text-8xl text-gold leading-none mt-4">
+        <h1 className="font-display text-6xl md:text-8xl text-foreground leading-none mt-4">
           ENDORSEMENTS
         </h1>
         <p className="text-muted-foreground max-w-xl mt-4">
@@ -256,7 +256,7 @@ const Endorsements = () => {
             onSelect={(c) => selectCandidate(c.name)}
           />
 
-          <div className="absolute bottom-2 left-6 lg:left-0 font-mono text-[10px] uppercase tracking-widest text-gold">
+          <div className="absolute bottom-2 left-6 lg:left-0 font-mono text-[10px] uppercase tracking-widest text-foreground">
             {regionLabels[active.region]}
           </div>
         </div>
@@ -271,7 +271,7 @@ const Endorsements = () => {
 
             return (
               <section key={level} className="space-y-6">
-                <h2 className="font-mono text-[11px] uppercase tracking-[0.25em] text-gold border-b border-border pb-2">
+                <h2 className="font-mono text-[11px] uppercase tracking-[0.25em] text-foreground border-b border-border pb-2">
                   {levelLabels[level]}
                 </h2>
 
@@ -307,13 +307,13 @@ const Endorsements = () => {
                           });
                         }
                       }}
-                      className={`group relative flex h-full w-full min-h-[336px] flex-col rounded-sm border p-5 sm:p-6 bg-card transition-colors duration-300 cursor-pointer hover:border-gold ${
+                      className={`group relative flex h-full w-full min-h-[336px] flex-col rounded-sm border p-5 sm:p-6 bg-card transition-colors duration-300 cursor-pointer hover:border-foreground ${
                         isActive
-                          ? "border-gold shadow-[0_0_40px_hsl(var(--gold)/0.12)]"
+                          ? "border-foreground shadow-[0_0_40px_hsl(var(--primary)/0.12)]"
                           : "border-border"
                       }`}
                     >
-                      <span className="pointer-events-none absolute top-3 right-3 flex items-center gap-1 font-mono text-[9px] uppercase tracking-widest text-gold opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity max-w-[240px] truncate">
+                      <span className="pointer-events-none absolute top-3 right-3 flex items-center gap-1 font-mono text-[9px] uppercase tracking-widest text-foreground opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity max-w-[240px] truncate">
                         {hostLabel(c.url)} <ExternalLink className="w-3 h-3 shrink-0" />
                       </span>
 
@@ -325,7 +325,7 @@ const Endorsements = () => {
                         }}
                         aria-label={`Copy link to ${c.name}'s endorsement`}
                         title="Copy shareable link"
-                        className="absolute bottom-4 right-4 z-10 w-9 h-9 grid place-items-center rounded-sm border border-border text-muted-foreground hover:text-gold hover:border-gold transition-colors bg-card"
+                        className="absolute bottom-4 right-4 z-10 w-9 h-9 grid place-items-center rounded-sm border border-border text-muted-foreground hover:text-foreground hover:border-foreground transition-colors bg-card"
                       >
                         <Link2 className="w-4 h-4" />
                       </button>
@@ -336,7 +336,7 @@ const Endorsements = () => {
                         </h3>
                       </div>
 
-                      <div className="text-gold text-xs sm:text-sm mt-2 font-mono uppercase tracking-widest break-words pr-36 sm:pr-40">
+                      <div className="text-foreground text-xs sm:text-sm mt-2 font-mono uppercase tracking-widest break-words pr-36 sm:pr-40">
                         {c.role}
                       </div>
                       <div className="text-muted-foreground text-xs mt-1 break-words pr-36 sm:pr-40">
@@ -363,7 +363,7 @@ const Endorsements = () => {
                                 name: c.name,
                               });
                             }}
-                            className="inline-flex items-center gap-2 bg-crimson text-foreground font-mono text-xs uppercase tracking-widest px-4 py-2 rounded-sm hover:opacity-90 transition-opacity"
+                            className="inline-flex items-center gap-2 bg-primary text-foreground font-mono text-xs uppercase tracking-widest px-4 py-2 rounded-sm hover:opacity-90 transition-opacity"
                           >
                             <HeartHandshake className="w-3.5 h-3.5" /> Donate
                           </a>
@@ -380,7 +380,7 @@ const Endorsements = () => {
                               source: "website_button",
                             });
                           }}
-                          className="inline-flex items-center gap-2 bg-gold text-primary-foreground font-mono text-xs uppercase tracking-widest px-4 py-2 rounded-sm hover:opacity-90 transition-opacity"
+                          className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-mono text-xs uppercase tracking-widest px-4 py-2 rounded-sm hover:opacity-90 transition-opacity"
                         >
                           Website <ExternalLink className="w-3 h-3" />
                         </a>
@@ -402,7 +402,7 @@ const Endorsements = () => {
                                   platform: s.platform,
                                 });
                               }}
-                              className="w-9 h-9 grid place-items-center rounded-sm border border-border text-muted-foreground hover:text-gold hover:border-gold transition-colors"
+                              className="w-9 h-9 grid place-items-center rounded-sm border border-border text-muted-foreground hover:text-foreground hover:border-foreground transition-colors"
                             >
                               <Icon className="w-4 h-4" />
                             </a>

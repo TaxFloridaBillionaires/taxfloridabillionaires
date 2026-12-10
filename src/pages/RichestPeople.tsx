@@ -97,14 +97,14 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
 
       <section className="max-w-5xl mx-auto px-4 pt-16 pb-10">
         <nav className="text-sm text-muted-foreground mb-6">
-          <Link to="/" className="hover:text-gold underline underline-offset-4">
+          <Link to="/" className="hover:text-foreground underline underline-offset-4">
             Home
           </Link>
           <span className="mx-2">/</span>
           <span>{isTop26 ? "Top 26 wealthiest people in Florida" : "Richest people in Florida"}</span>
         </nav>
 
-        <h1 className="font-display text-5xl md:text-7xl text-gold mb-4">
+        <h1 className="font-display text-5xl md:text-7xl text-foreground mb-4">
           {h1Text}
         </h1>
         <p className="text-lg text-muted-foreground max-w-3xl">
@@ -124,7 +124,7 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
             { k: "State income tax", v: "0%" },
           ].map((s) => (
             <div key={s.k} className="bg-card border border-border rounded-sm p-4">
-              <div className="font-mono text-gold text-2xl font-bold">{s.v}</div>
+              <div className="font-mono text-foreground text-2xl font-bold">{s.v}</div>
               <div className="text-sm text-muted-foreground">{s.k}</div>
             </div>
           ))}
@@ -148,7 +148,7 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
                     {b.name}
                   </div>
                 </div>
-                <div className="font-mono text-gold text-lg whitespace-nowrap">${b.netWorth}B</div>
+                <div className="font-mono text-foreground text-lg whitespace-nowrap">${b.netWorth}B</div>
               </div>
               {showReasons && (
                 <p className="text-sm text-muted-foreground italic mt-2">{b.whyMoved}</p>
@@ -161,9 +161,9 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
                 <dt className="text-muted-foreground">Moved from</dt>
                 <dd>
                   {b.movedFrom === "Born in FL (rare!)" ? (
-                    <span className="text-emerald">Born in Florida</span>
+                    <span className="text-foreground">Born in Florida</span>
                   ) : (
-                    <span className="text-crimson">
+                    <span className="text-foreground">
                       {b.movedFrom}
                       {b.movedYear !== "Unknown" && b.movedYear !== "N/A" ? ` (${b.movedYear})` : ""}
                     </span>
@@ -202,14 +202,14 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
                       <div className="text-sm text-muted-foreground italic">{b.whyMoved}</div>
                     )}
                   </td>
-                  <td className="p-3 font-mono text-gold whitespace-nowrap">${b.netWorth}B</td>
+                  <td className="p-3 font-mono text-foreground whitespace-nowrap">${b.netWorth}B</td>
                   <td className="p-3 text-sm">{b.source}</td>
                   <td className="p-3 text-sm whitespace-nowrap">{b.city}</td>
                   <td className="p-3 text-sm whitespace-nowrap">
                     {b.movedFrom === "Born in FL (rare!)" ? (
-                      <span className="text-emerald">Born in Florida</span>
+                      <span className="text-foreground">Born in Florida</span>
                     ) : (
-                      <span className="text-crimson">
+                      <span className="text-foreground">
                         {b.movedFrom}
                         {b.movedYear !== "Unknown" && b.movedYear !== "N/A" ? ` (${b.movedYear})` : ""}
                       </span>
@@ -242,7 +242,7 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
         </div>
         <Link
           to="/"
-          className="inline-block mt-6 gradient-gold text-primary-foreground font-display text-2xl px-8 py-3 rounded-sm tracking-wider hover:brightness-110 transition-all"
+          className="inline-block mt-6 bg-primary text-primary-foreground font-display text-2xl px-8 py-3 rounded-sm tracking-wider hover:brightness-110 transition-all"
         >
           TRY THE TAX SIMULATOR →
         </Link>

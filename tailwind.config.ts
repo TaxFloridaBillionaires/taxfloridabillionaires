@@ -14,7 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Bebas Neue", "sans-serif"],
+        display: ["Archivo", "sans-serif"],
+        script: ["Knewave", "cursive"],
         body: ["Inter", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
       },
@@ -52,9 +53,7 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        gold: "hsl(var(--gold))",
-        crimson: "hsl(var(--crimson))",
-        emerald: "hsl(var(--emerald))",
+        rally: "hsl(var(--rally))",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -74,16 +73,11 @@ export default {
           from: { opacity: "0", transform: "translateY(10px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
-        pulse_gold: {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0.7" },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "count-up": "count-up 0.5s ease-out",
-        "pulse-gold": "pulse_gold 2s ease-in-out infinite",
       },
     },
   },

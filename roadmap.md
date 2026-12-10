@@ -1,3 +1,14 @@
+# Poster redesign and sharing
+
+- [x] Blue, red and white poster look with new lettering across every page; checked in a browser on desktop and phone widths.
+- [x] Share link reopens the sender's budget, with "Make your own" and "Change this one"; checked in a browser.
+- [x] Results poster headline changes with where most of the money went; all six versions checked.
+- [x] One-tap starter budgets in the spending section; tests confirm they never overspend.
+- [x] Share window with Share, Copy link and Save image only (no social app buttons).
+- [x] Saved image is 1080x1920.
+- [x] New link preview image in the poster look.
+- [ ] Link previews are the same image for every shared budget; a per-budget preview needs a small server piece and waits on the user asking for it.
+
 # Deployment repair
 
 - [x] Remove Press and Endorsements pages, links, and scrolling banner; verified both old addresses return Home and their menu links are absent.

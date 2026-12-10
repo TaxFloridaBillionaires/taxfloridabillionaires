@@ -23,21 +23,21 @@ interface SuggestionRow {
 }
 
 const EVENT_LABELS: Record<string, { label: string; color: string }> = {
-  scroll_billionaire_cards: { label: "Saw Billionaires", color: "hsl(220, 10%, 55%)" },
-  scroll_tax_slider: { label: "Saw Tax Slider", color: "hsl(220, 10%, 55%)" },
-  scroll_spending_game: { label: "Saw Spending Game", color: "hsl(220, 10%, 55%)" },
-  spend_button_clicked: { label: "Clicked SPEND", color: "hsl(45, 100%, 51%)" },
+  scroll_billionaire_cards: { label: "Saw Billionaires", color: "hsl(var(--muted-foreground))" },
+  scroll_tax_slider: { label: "Saw Tax Slider", color: "hsl(var(--muted-foreground))" },
+  scroll_spending_game: { label: "Saw Spending Game", color: "hsl(var(--muted-foreground))" },
+  spend_button_clicked: { label: "Clicked SPEND", color: "hsl(var(--foreground))" },
   save_image_clicked: { label: "Saved Image", color: "hsl(160, 60%, 45%)" },
   tell_a_friend_clicked: { label: "Told a Friend", color: "hsl(0, 72%, 51%)" },
   email_signup: { label: "Email Signups", color: "hsl(200, 80%, 55%)" },
   community_suggestion: { label: "Suggestions", color: "hsl(280, 60%, 55%)" },
   voter_panel_open: { label: "Voter Panel Views", color: "hsl(190, 70%, 50%)" },
-  voter_panel_candidate_click: { label: "Panel Candidate Clicks", color: "hsl(45, 100%, 51%)" },
+  voter_panel_candidate_click: { label: "Panel Candidate Clicks", color: "hsl(var(--foreground))" },
   voter_panel_register_click: { label: "Register to Vote", color: "hsl(160, 60%, 45%)" },
   voter_panel_see_all_endorsements: { label: "See All Endorsements", color: "hsl(280, 60%, 55%)" },
   endorsements_page_view: { label: "Endorsements Views", color: "hsl(190, 70%, 50%)" },
-  endorsements_map_select: { label: "Map Selections", color: "hsl(220, 10%, 55%)" },
-  endorsements_candidate_click: { label: "Candidate Clicks", color: "hsl(45, 100%, 51%)" },
+  endorsements_map_select: { label: "Map Selections", color: "hsl(var(--muted-foreground))" },
+  endorsements_candidate_click: { label: "Candidate Clicks", color: "hsl(var(--foreground))" },
   endorsements_donate_click: { label: "Donate Clicks", color: "hsl(0, 72%, 51%)" },
   endorsements_social_click: { label: "Social Clicks", color: "hsl(200, 80%, 55%)" },
 };
@@ -161,7 +161,7 @@ const Admin = () => {
       name,
       label: EVENT_LABELS[name]?.label || name,
       count: totals[name] || 0,
-      color: EVENT_LABELS[name]?.color || "hsl(220, 10%, 55%)",
+      color: EVENT_LABELS[name]?.color || "hsl(var(--muted-foreground))",
     }));
   }, [totals]);
 
@@ -186,7 +186,7 @@ const Admin = () => {
         name,
         label: EVENT_LABELS[name]?.label || name,
         count: totals[name] || 0,
-        color: EVENT_LABELS[name]?.color || "hsl(220, 10%, 55%)",
+        color: EVENT_LABELS[name]?.color || "hsl(var(--muted-foreground))",
       })),
     [totals]
   );
@@ -260,15 +260,15 @@ const Admin = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
-              className="w-full bg-muted border border-border rounded-sm px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-gold mb-4"
+              className="w-full bg-muted border border-border rounded-sm px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring mb-4"
               autoFocus
             />
             {authError && (
-              <p className="text-crimson text-sm mb-3">Incorrect password</p>
+              <p className="text-foreground text-sm mb-3">Incorrect password</p>
             )}
             <button
               type="submit"
-              className="w-full gradient-gold text-background font-bold py-3 rounded-sm hover:opacity-90 transition-opacity"
+              className="w-full bg-primary text-primary-foreground font-bold py-3 rounded-sm hover:opacity-90 transition-opacity"
             >
               Enter
             </button>
@@ -292,7 +292,7 @@ const Admin = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-3">
           <h1 className="font-display text-3xl sm:text-4xl md:text-5xl">
-            EVENT <span className="text-gold">ANALYTICS</span>
+            EVENT <span className="text-foreground">ANALYTICS</span>
           </h1>
           <div className="flex gap-0.5 bg-muted rounded-sm p-0.5 shrink-0">
             {TIME_RANGES.map((r) => (
@@ -301,7 +301,7 @@ const Admin = () => {
                 onClick={() => setRangeDays(r.days)}
                 className={`px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm rounded-sm font-medium transition-colors ${
                   rangeDays === r.days
-                    ? "bg-gold text-background"
+                    ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -325,7 +325,7 @@ const Admin = () => {
                   }
                   className={`bg-card border rounded-sm p-3 text-left transition-colors ${
                     selectedMetric === f.name
-                      ? "border-gold"
+                      ? "border-foreground"
                       : "border-border hover:border-muted-foreground/30"
                   }`}
                 >
@@ -355,18 +355,18 @@ const Admin = () => {
                   <AreaChart data={chartData}>
                     <defs>
                       <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(45, 100%, 51%)" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="hsl(45, 100%, 51%)" stopOpacity={0} />
+                        <stop offset="5%" stopColor="hsl(var(--foreground))" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="hsl(var(--foreground))" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <XAxis
                       dataKey="date"
-                      tick={{ fill: "hsl(220, 10%, 55%)", fontSize: 11 }}
-                      axisLine={{ stroke: "hsl(220, 15%, 20%)" }}
+                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                      axisLine={{ stroke: "hsl(var(--border))" }}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fill: "hsl(220, 10%, 55%)", fontSize: 11 }}
+                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                       allowDecimals={false}
@@ -374,17 +374,17 @@ const Admin = () => {
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "hsl(220, 18%, 11%)",
-                        border: "1px solid hsl(220, 15%, 20%)",
+                        backgroundColor: "hsl(var(--card))",
+                        border: "1px solid hsl(var(--border))",
                         borderRadius: 4,
-                        color: "hsl(45, 100%, 96%)",
+                        color: "hsl(var(--foreground))",
                         fontSize: 13,
                       }}
                     />
                     <Area
                       type="monotone"
                       dataKey="count"
-                      stroke="hsl(45, 100%, 51%)"
+                      stroke="hsl(var(--foreground))"
                       strokeWidth={2}
                       fill="url(#colorCount)"
                     />
@@ -437,7 +437,7 @@ const Admin = () => {
                     {taxRateBreakdown.map(({ rate, count }) => (
                       <div key={rate} className="flex justify-between items-center">
                         <span className="text-foreground font-mono text-sm">{rate}</span>
-                        <span className="font-mono text-gold text-sm">{count}</span>
+                        <span className="font-mono text-foreground text-sm">{count}</span>
                       </div>
                     ))}
                   </div>
@@ -500,7 +500,7 @@ const Admin = () => {
             {/* Candidates & endorsements */}
             <div className="mt-8">
               <h2 className="font-display text-2xl sm:text-3xl mb-4">
-                CANDIDATES <span className="text-gold">&amp; ENDORSEMENTS</span>
+                CANDIDATES <span className="text-foreground">&amp; ENDORSEMENTS</span>
               </h2>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3 mb-6">
@@ -510,7 +510,7 @@ const Admin = () => {
                     onClick={() => setSelectedMetric(selectedMetric === m.name ? null : m.name)}
                     className={`bg-card border rounded-sm p-3 text-left transition-colors ${
                       selectedMetric === m.name
-                        ? "border-gold"
+                        ? "border-foreground"
                         : "border-border hover:border-muted-foreground/30"
                     }`}
                   >
@@ -549,8 +549,8 @@ const Admin = () => {
                           {candidateBreakdown.map((r) => (
                             <tr key={r.name} className="border-t border-border">
                               <td className="py-1.5 pr-2 text-foreground">{r.name}</td>
-                              <td className="py-1.5 text-right font-mono text-gold">{r.clicks}</td>
-                              <td className="py-1.5 text-right font-mono text-crimson">{r.donates}</td>
+                              <td className="py-1.5 text-right font-mono text-foreground">{r.clicks}</td>
+                              <td className="py-1.5 text-right font-mono text-foreground">{r.donates}</td>
                               <td className="py-1.5 text-right font-mono text-muted-foreground">{r.socials}</td>
                               <td className="py-1.5 text-right font-mono text-muted-foreground">{r.selects}</td>
                             </tr>
@@ -573,7 +573,7 @@ const Admin = () => {
                       {destinationBreakdown.map(({ destination, count }) => (
                         <div key={destination} className="flex justify-between items-center gap-2">
                           <span className="text-foreground text-sm truncate">{destination}</span>
-                          <span className="font-mono text-gold text-sm shrink-0">{count}</span>
+                          <span className="font-mono text-foreground text-sm shrink-0">{count}</span>
                         </div>
                       ))}
                     </div>

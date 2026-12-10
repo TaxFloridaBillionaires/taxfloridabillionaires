@@ -202,7 +202,7 @@ export const FloridaMap = ({ active, candidates = [], onSelect }: Props) => {
       className="relative w-full h-full flex items-center justify-center overflow-hidden"
       style={{ perspective: 1100 }}
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,hsl(var(--gold)/0.09),transparent_65%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,hsl(var(--primary)/0.09),transparent_65%)] pointer-events-none" />
       <motion.div
         className="w-full h-full"
         style={{ transformStyle: "preserve-3d" }}
@@ -217,7 +217,7 @@ export const FloridaMap = ({ active, candidates = [], onSelect }: Props) => {
       >
         <svg
           viewBox="0 0 400 400"
-          className="w-full h-full drop-shadow-[0_25px_45px_hsl(var(--gold)/0.11)]"
+          className="w-full h-full drop-shadow-[0_25px_45px_hsl(var(--primary)/0.11)]"
           role="group"
           aria-label="Map of Florida — select a region to jump to a candidate"
         >
@@ -251,7 +251,7 @@ export const FloridaMap = ({ active, candidates = [], onSelect }: Props) => {
                     height={rect.h}
                     initial={false}
                     animate={{
-                      fill: isActive ? "hsl(var(--gold))" : "hsl(var(--muted))",
+                      fill: isActive ? "hsl(var(--primary))" : "hsl(var(--muted))",
                       opacity: isActive ? 1 : 0,
                     }}
                     transition={{ duration: 0.5 }}
@@ -264,7 +264,7 @@ export const FloridaMap = ({ active, candidates = [], onSelect }: Props) => {
                       width={rect.w}
                       height={rect.h}
                       fill="transparent"
-                      className="cursor-pointer hover:fill-gold/20 transition-colors"
+                      className="cursor-pointer hover:fill-primary/20 transition-colors"
                       role="button"
                       tabIndex={0}
                       aria-label={`Show ${target.name}`}
@@ -286,7 +286,7 @@ export const FloridaMap = ({ active, candidates = [], onSelect }: Props) => {
           <path
             d={FLORIDA}
             fill="none"
-            stroke="hsl(var(--gold))"
+            stroke="hsl(var(--primary))"
             strokeWidth={1.5}
             strokeLinejoin="round"
             opacity={0.5}
@@ -320,7 +320,7 @@ export const FloridaMap = ({ active, candidates = [], onSelect }: Props) => {
                   fill="hsl(var(--muted-foreground))"
                   stroke="hsl(var(--background))"
                   strokeWidth={1.5}
-                  className="hover:fill-gold transition-colors"
+                  className="hover:fill-primary transition-colors"
                 />
               </g>
             );
@@ -333,12 +333,12 @@ export const FloridaMap = ({ active, candidates = [], onSelect }: Props) => {
             pointerEvents="none"
           >
             <motion.circle
-              fill="hsl(var(--crimson))"
+              fill="hsl(var(--primary))"
               initial={{ r: 10, opacity: 0.4 }}
               animate={reduce ? { r: 10, opacity: 0.4 } : { r: [10, 22, 10], opacity: [0.45, 0, 0.45] }}
               transition={{ duration: 2.2, repeat: Infinity }}
             />
-            <circle r={5.5} fill="hsl(var(--crimson))" stroke="hsl(var(--foreground))" strokeWidth={2} />
+            <circle r={5.5} fill="hsl(var(--primary))" stroke="hsl(var(--foreground))" strokeWidth={2} />
           </motion.g>
         </svg>
       </motion.div>

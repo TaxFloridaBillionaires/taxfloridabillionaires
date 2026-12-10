@@ -25,12 +25,12 @@ const PanelContent = ({ onClose }: { onClose: () => void }) => {
   return (
     <div className="flex flex-col h-full px-6 py-8 sm:py-10">
       <div className="flex items-center justify-between mb-10">
-        <span className="font-display text-2xl sm:text-3xl text-background tracking-wide">
+        <span className="font-display text-2xl sm:text-3xl text-primary-foreground tracking-wide">
           MENU
         </span>
         <button
           onClick={onClose}
-          className="text-background/70 hover:text-background transition-colors"
+          className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
           aria-label="Close navigation panel"
         >
           <X className="w-7 h-7" />
@@ -49,8 +49,8 @@ const PanelContent = ({ onClose }: { onClose: () => void }) => {
                   className={({ isActive }) =>
                     `block font-display text-2xl sm:text-3xl tracking-wide py-3 px-2 rounded-sm transition-colors ${
                       isActive
-                        ? "text-background bg-background/15"
-                        : "text-background/80 hover:text-background hover:bg-background/10"
+                        ? "text-primary-foreground bg-primary-foreground/15"
+                        : "text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10"
                     }`
                   }
                   end={item.exact}
@@ -80,7 +80,7 @@ export const NavPanel = ({ isOpen, onClose }: NavPanelProps) => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 z-50"
+            className="fixed inset-0 bg-background/70 z-50"
           />
 
           {/* Desktop: right-side drawer */}
@@ -90,7 +90,7 @@ export const NavPanel = ({ isOpen, onClose }: NavPanelProps) => {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden md:block fixed top-0 right-0 h-full w-1/3 min-w-[320px] max-w-[420px] bg-gold z-50 shadow-2xl"
+            className="hidden md:block fixed top-0 right-0 h-full w-1/3 min-w-[320px] max-w-[420px] bg-primary z-50 shadow-2xl"
           >
             <PanelContent onClose={onClose} />
           </motion.aside>
@@ -102,7 +102,7 @@ export const NavPanel = ({ isOpen, onClose }: NavPanelProps) => {
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "tween", duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="md:hidden fixed bottom-0 left-0 right-0 h-[80vh] bg-gold z-50 shadow-2xl rounded-t-2xl"
+            className="md:hidden fixed bottom-0 left-0 right-0 h-[80vh] bg-primary z-50 shadow-2xl rounded-t-2xl"
           >
             <PanelContent onClose={onClose} />
           </motion.aside>
@@ -127,7 +127,7 @@ export const NavTrigger = ({ onOpen }: NavTriggerProps) => {
       type="button"
       onClick={handleClick}
       aria-label="Open navigation menu"
-      className="fixed bottom-4 right-4 z-40 bg-gold text-background w-12 h-12 rounded-sm flex items-center justify-center shadow-lg shadow-gold/20 hover:brightness-110 transition-all"
+      className="fixed bottom-4 right-4 z-40 bg-primary text-primary-foreground w-12 h-12 rounded-sm flex items-center justify-center shadow-lg hover:brightness-110 transition-all"
     >
       <Menu className="w-6 h-6" />
     </button>

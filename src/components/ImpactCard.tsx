@@ -1,218 +1,76 @@
-import { useRef, useCallback, useState } from "react";
+import { useRef } from "react";
 import { motion } from "framer-motion";
-import { Download, Share2, Link, Check } from "lucide-react";
-import { toPng } from "html-to-image";
-import { spendingItems, categoryLabels } from "@/data/gameData";
-import { trackEvent } from "@/lib/publicSubmit";
+import { categoryLabels } from "@/data/gameData";
+import { budgetType, budgetTypeCopy, formatMoney, impactLines, type Purchases } from "@/lib/budgetShare";
+import { PosterCard } from "./PosterCard";
+import { ShareActions } from "./ShareActions";
 
 interface ImpactCardProps {
-  purchases: Record<string, number>;
+  purchases: Purchases;
   taxRate: number;
   spent: number;
   totalBudget: number;
 }
 
-const formatMoney = (millions: number): string => {
-  if (millions >= 1000) return `$${(millions / 1000).toFixed(1)}B`;
-  if (millions >= 1) return `$${millions.toFixed(0)}M`;
-  return `$${(millions * 1000).toFixed(0)}K`;
-};
-
-// Parse units like "1,000 students" → { multiplier: 1000, label: "students" }
-// and "person" → { multiplier: 1, label: "person" }
-const parseUnit = (unit: string): { multiplier: number; label: string } => {
-  const match = unit.replace(/,/g, "").match(/^(\d+)\s+(.+)$/);
-  if (match) return { multiplier: parseInt(match[1], 10), label: match[2] };
-  return { multiplier: 1, label: unit };
-};
-
-const pluralize = (label: string, total: number): string => {
-  if (total === 1) return label;
-  if (label === "person" || label === "people") return "people";
-  if (label === "facility") return "facilities";
-  if (label === "municipality") return "municipalities";
-  if (label === "county") return "counties";
-  if (label === "full gap") return "full gaps";
-  if (label === "job saved") return "jobs saved";
-  if (label === "bus") return "buses";
-  if (label === "Medicaid gap funded") return "Medicaid gaps funded";
-  if (label === "tax revenue gap filled") return "tax revenue gaps filled";
-  if (label.endsWith("s") || label.endsWith("d")) return label;
-  return label + "s";
-};
+const categories = ["education", "healthcare", "jobs", "infrastructure", "housing"] as const;
 
 export const ImpactCard = ({ purchases, taxRate, spent, totalBudget }: ImpactCardProps) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [copied, setCopied] = useState(false);
-
-  const handleDownload = useCallback(async () => {
-    if (!cardRef.current) return;
-    trackEvent("save_image_clicked", { tax_rate: taxRate, spent });
-    try {
-      const dataUrl = await toPng(cardRef.current, {
-        pixelRatio: 2,
-        backgroundColor: "hsl(220, 20%, 7%)",
-      });
-      const link = document.createElement("a");
-      link.download = "florida-billionaire-tax-impact.png";
-      link.href = dataUrl;
-      link.click();
-    } catch (err) {
-      console.error("Failed to generate image", err);
-    }
-  }, [taxRate, spent]);
-
-  const shareText = `I just allocated ${formatMoney(spent)} from a ${taxRate}% wealth tax on Florida's billionaires. See what you'd fund →`;
-  const shareUrl = "https://taxfloridabillionaires.com";
-
-
-  const handleCopyLink = async () => {
-    trackEvent("tell_a_friend_clicked", { tax_rate: taxRate, spent });
-    try {
-      await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // fallback
-    }
-  };
-
-  const purchaseEntries = Object.entries(purchases).map(([id, qty]) => {
-    const item = spendingItems.find(i => i.id === id)!;
-    return { item, qty };
-  });
-
-  // Group by category for the wrapped layout
-  const categories = ["education", "healthcare", "jobs", "infrastructure", "housing"] as const;
+  const posterRef = useRef<HTMLDivElement>(null);
+  const lines = impactLines(purchases);
   const grouped = categories
-    .map(cat => ({
-      cat,
-      label: categoryLabels[cat].label,
-      items: purchaseEntries.filter(e => e.item.category === cat),
-    }))
-    .filter(g => g.items.length > 0);
-
+    .map((cat) => ({ cat, label: categoryLabels[cat].label, items: lines.filter((l) => l.item.category === cat) }))
+    .filter((g) => g.items.length > 0);
   const percentUsed = ((spent / totalBudget) * 100).toFixed(0);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="mt-16"
-    >
-      {/* Action buttons */}
-      <div className="flex items-center justify-end gap-2 mb-3 flex-wrap">
-        <button
-          onClick={handleCopyLink}
-          className="relative flex items-center gap-2 px-3 py-2 rounded-sm bg-muted text-foreground text-sm font-semibold hover:bg-muted/80 transition-colors overflow-hidden"
-          title="Tell a friend"
-        >
-          {copied ? (
-            <motion.span
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="flex items-center gap-2 text-emerald"
-            >
-              <Check className="w-4 h-4" />
-              Copied!
-            </motion.span>
-          ) : (
-            <motion.span
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="flex items-center gap-2"
-            >
-              <Share2 className="w-4 h-4" />
-              Tell a Friend
-            </motion.span>
-          )}
-        </button>
-        <button
-          onClick={handleDownload}
-          className="flex items-center gap-2 px-3 py-2 rounded-sm bg-muted text-foreground text-sm font-semibold hover:bg-muted/80 transition-colors"
-        >
-          <Download className="w-4 h-4" />
-          Save as Image
-        </button>
-      </div>
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-16" id="your-budget">
+      <h3 className="font-display text-4xl md:text-6xl text-center mb-8">
+        Your funded Florida vision
+      </h3>
 
-      {/* The card itself (captured for image export) */}
-      <div
-        ref={cardRef}
-        className="bg-card border border-border rounded-sm overflow-hidden"
-        style={{ fontFamily: "'Inter', sans-serif" }}
-      >
-        {/* Header */}
-        <div className="gradient-gold px-6 py-5 text-center">
-          <h3
-            className="text-4xl sm:text-5xl tracking-wide text-background"
-            style={{ fontFamily: "'Bebas Neue', sans-serif" }}
-          >
-            YOUR FUNDED FLORIDA VISION
-          </h3>
-          <p className="text-background/70 text-sm mt-1 font-medium">
-            What a {taxRate}% wealth tax on Florida billionaires could fund
-          </p>
+      <div className="grid gap-8 md:grid-cols-[minmax(0,340px),minmax(0,1fr)] items-start">
+        <div className="w-full max-w-[340px] mx-auto rounded-lg overflow-hidden border-2 border-foreground">
+          <PosterCard ref={posterRef} purchases={purchases} taxRate={taxRate} />
         </div>
 
-        {/* Stats grid */}
-        <div className="px-4 sm:px-6 py-6 space-y-5">
-          {/* Top stats row */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-muted rounded-sm p-3 text-center">
-              <p className="text-gold text-2xl sm:text-3xl font-bold" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-                {formatMoney(spent)}
-              </p>
-              <p className="text-muted-foreground text-sm mt-1">allocated</p>
-            </div>
-            <div className="bg-muted rounded-sm p-3 text-center">
-              <p className="text-emerald text-2xl sm:text-3xl font-bold" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-                {percentUsed}%
-              </p>
-              <p className="text-muted-foreground text-sm mt-1">of budget used</p>
+        <div className="space-y-6">
+          <div>
+            <span className="inline-block bg-secondary text-secondary-foreground font-display text-xl rounded-full px-4 py-1.5 mb-4">
+              {budgetTypeCopy[budgetType(purchases)].label}
+            </span>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-card border border-border rounded-lg p-4 text-center">
+                <p className="font-mono text-2xl sm:text-3xl font-bold">{formatMoney(spent)}</p>
+                <p className="text-muted-foreground text-sm mt-1">allocated</p>
+              </div>
+              <div className="bg-card border border-border rounded-lg p-4 text-center">
+                <p className="font-mono text-2xl sm:text-3xl font-bold">{percentUsed}%</p>
+                <p className="text-muted-foreground text-sm mt-1">of budget used</p>
+              </div>
             </div>
           </div>
 
-          {/* Itemized by category */}
+          <ShareActions posterRef={posterRef} purchases={purchases} taxRate={taxRate} />
+
           {grouped.map(({ cat, label, items }) => (
             <div key={cat}>
-              <p className="text-muted-foreground text-xs uppercase tracking-widest mb-2 font-semibold">
-                {label}
-              </p>
+              <p className="text-muted-foreground text-xs uppercase tracking-widest mb-2 font-semibold">{label}</p>
               <div className="grid grid-cols-2 gap-3">
-                {items.map(({ item, qty }) => (
-                  <div key={item.id} className="flex flex-col items-center text-center bg-muted rounded-sm px-3 py-3 gap-1">
+                {items.map(({ item, total, label: unitLabel }) => (
+                  <div key={item.id} className="flex flex-col items-center text-center bg-card border border-border rounded-lg px-3 py-3 gap-1">
                     <span className="text-2xl">{item.emoji}</span>
-                    {(() => {
-                      const { multiplier, label } = parseUnit(item.unit);
-                      const total = qty * multiplier;
-                      return (
-                        <>
-                          <p className="text-gold text-lg font-bold" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-                            {total.toLocaleString()}
-                          </p>
-                          <p className="text-muted-foreground text-sm leading-tight">
-                            {pluralize(label, total)}
-                          </p>
-                        </>
-                      );
-                    })()}
+                    <p className="font-mono text-lg font-bold">{total.toLocaleString()}</p>
+                    <p className="text-muted-foreground text-sm leading-tight">{unitLabel}</p>
                   </div>
                 ))}
               </div>
             </div>
           ))}
 
-          {/* Footer */}
-          <div className="border-t border-border pt-4 text-center">
-            <p className="text-muted-foreground text-sm leading-relaxed max-w-sm mx-auto">
-              Funded by a <span className="text-gold font-bold">{taxRate}% annual wealth tax</span> on
-              100 Florida billionaires — who moved to <em>avoid</em> taxes.
-            </p>
-            <p className="text-muted-foreground/50 text-xs mt-2" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-              taxfloridabillionaires.com
-            </p>
-          </div>
+          <p className="text-muted-foreground text-sm leading-relaxed border-t border-border pt-4">
+            Funded by a <span className="text-foreground font-bold">{taxRate}% annual wealth tax</span> on 100 Florida
+            billionaires who moved to <em>avoid</em> taxes.
+          </p>
         </div>
       </div>
     </motion.div>

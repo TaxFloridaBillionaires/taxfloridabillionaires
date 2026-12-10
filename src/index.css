@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Knewave&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,43 +6,39 @@
 
 @layer base {
   :root {
-    --background: 220 20% 7%;
-    --foreground: 45 100% 96%;
+    /* Rally poster palette: royal blue field, white type, red accents */
+    --background: 237 95% 40%;
+    --foreground: 0 0% 100%;
 
-    --card: 220 18% 11%;
-    --card-foreground: 45 100% 96%;
+    --card: 236 96% 32%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 220 18% 11%;
-    --popover-foreground: 45 100% 96%;
+    --popover: 236 96% 32%;
+    --popover-foreground: 0 0% 100%;
 
-    --primary: 45 100% 51%;
-    --primary-foreground: 220 20% 7%;
+    --primary: 358 80% 51%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 72% 51%;
-    --secondary-foreground: 45 100% 96%;
+    --secondary: 0 0% 100%;
+    --secondary-foreground: 237 95% 40%;
 
-    --muted: 220 15% 16%;
-    --muted-foreground: 220 10% 55%;
+    --muted: 236 92% 26%;
+    --muted-foreground: 228 100% 88%;
 
-    --accent: 160 60% 45%;
-    --accent-foreground: 220 20% 7%;
+    --accent: 0 0% 100%;
+    --accent-foreground: 237 95% 40%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 358 80% 51%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 220 15% 20%;
-    --input: 220 15% 20%;
-    --ring: 45 100% 51%;
+    --border: 232 90% 58%;
+    --input: 232 90% 58%;
+    --ring: 0 0% 100%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
-    --gold: 45 100% 51%;
-    --gold-dim: 45 80% 35%;
-    --crimson: 0 72% 51%;
-    --crimson-dim: 0 60% 35%;
-    --emerald: 160 60% 45%;
-    --navy: 220 20% 7%;
-    --slate: 220 15% 16%;
+    /* Brighter red for script lettering that sits directly on the blue field */
+    --rally: 2 100% 60%;
   }
 }
 
@@ -56,14 +52,43 @@
   }
 
   h1, h2, h3, h4 {
-    font-family: 'Bebas Neue', sans-serif;
-    letter-spacing: 0.02em;
+    font-family: 'Archivo', sans-serif;
+    font-weight: 900;
+    font-stretch: 68%;
+    letter-spacing: -0.01em;
+    line-height: 0.95;
+    text-transform: uppercase;
   }
 }
 
 @layer utilities {
+  /* Condensed heavy caps: names, buttons, section titles */
   .font-display {
-    font-family: 'Bebas Neue', sans-serif;
+    font-family: 'Archivo', sans-serif;
+    font-weight: 900;
+    font-stretch: 68%;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+  /* Wide heavy caps: the short, loud words on a poster */
+  .font-poster {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 900;
+    font-stretch: 118%;
+    letter-spacing: -0.04em;
+    line-height: 0.86;
+    text-transform: uppercase;
+  }
+  /* Red brush script for the small connecting words */
+  .font-script {
+    font-family: 'Knewave', cursive;
+    font-weight: 400;
+    font-stretch: 100%;
+    letter-spacing: 0;
+    text-transform: none;
+    color: hsl(var(--rally));
+    display: inline-block;
+    transform: rotate(-7deg);
   }
   .font-body {
     font-family: 'Inter', sans-serif;
@@ -71,37 +96,28 @@
   .font-mono {
     font-family: 'JetBrains Mono', monospace;
   }
-  .text-gold {
-    color: hsl(var(--gold));
+
+  .rate-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 0.75rem;
+    border-radius: 9999px;
+    cursor: pointer;
   }
-  .text-crimson {
-    color: hsl(var(--crimson));
+  .rate-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    background: hsl(var(--primary));
+    border: 4px solid hsl(var(--foreground));
   }
-  .text-emerald {
-    color: hsl(var(--emerald));
-  }
-  .bg-gold {
-    background-color: hsl(var(--gold));
-  }
-  .bg-crimson {
-    background-color: hsl(var(--crimson));
-  }
-  .bg-slate-dark {
-    background-color: hsl(var(--slate));
-  }
-  .border-gold {
-    border-color: hsl(var(--gold));
-  }
-  .border-crimson {
-    border-color: hsl(var(--crimson));
-  }
-  .gradient-gold {
-    background: linear-gradient(135deg, hsl(var(--gold)), hsl(var(--gold-dim)));
-  }
-  .gradient-crimson {
-    background: linear-gradient(135deg, hsl(var(--crimson)), hsl(var(--crimson-dim)));
-  }
-  .ticker-glow {
-    text-shadow: 0 0 30px hsl(var(--gold) / 0.4), 0 0 60px hsl(var(--gold) / 0.2);
+  .rate-slider::-moz-range-thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: hsl(var(--primary));
+    border: 4px solid hsl(var(--foreground));
   }
 }

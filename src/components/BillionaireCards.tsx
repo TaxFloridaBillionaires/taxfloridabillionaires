@@ -32,11 +32,11 @@ const BillionaireCard = ({ b, index }: { b: Billionaire; index: number }) => {
       viewport={{ once: true }}
       transition={{ delay: index * 0.05 }}
       tabIndex={0}
-      className="bg-card border border-border rounded-sm p-4 md:p-5 hover:border-gold/50 focus:border-gold/50 transition-colors group cursor-pointer"
+      className="bg-card border-2 border-border rounded-lg p-4 md:p-5 hover:border-foreground focus:border-foreground transition-colors group cursor-pointer"
     >
       <div className="flex items-start justify-between mb-2 md:mb-3">
         <span className="text-4xl md:text-5xl">{b.emoji}</span>
-        <span className="font-mono text-gold text-2xl md:text-2xl font-bold">${b.netWorth}B</span>
+        <span className="font-display bg-secondary text-secondary-foreground text-2xl rounded-full px-3 py-0.5">${b.netWorth}B</span>
       </div>
       <h3 className="font-display text-3xl md:text-3xl text-foreground mb-1">{b.name}</h3>
       <p className="text-muted-foreground text-base md:text-base mb-2 md:mb-3">{b.source} · {b.industry}</p>
@@ -47,13 +47,13 @@ const BillionaireCard = ({ b, index }: { b: Billionaire; index: number }) => {
         </div>
         {!isLocalBorn ? (
           <div className="flex items-center gap-1">
-            <span className="text-crimson">✈️</span>
-            <span className="text-crimson">From {b.movedFrom} ({b.movedYear})</span>
+            <span>✈️</span>
+            <span className="text-muted-foreground">From {b.movedFrom} ({b.movedYear})</span>
           </div>
         ) : (
           <div className="flex items-center gap-1">
-            <span className="text-emerald">🌴</span>
-            <span className="text-emerald">Actually from Florida!</span>
+            <span>🌴</span>
+            <span className="text-foreground font-semibold">Actually from Florida!</span>
           </div>
         )}
       </div>
@@ -82,8 +82,11 @@ export const BillionaireCards = ({ onContinue }: BillionaireCardsProps) => {
         viewport={{ once: true }}
         className="text-center mb-12"
       >
-        <h2 className="font-display text-5xl md:text-7xl text-foreground mb-4">
-          MEET THE <span className="text-gold">TAX AVOIDERS</span>
+        <h2 className="text-foreground">
+          <span className="block font-poster text-[clamp(3rem,13vw,7rem)]">
+            MEET <span className="font-script text-[0.5em] ml-1">the</span>
+          </span>
+          <span className="block font-display text-[clamp(3rem,13.5vw,7.5rem)] leading-[0.92]">TAX AVOIDERS</span>
         </h2>
       </motion.div>
 
@@ -102,7 +105,7 @@ export const BillionaireCards = ({ onContinue }: BillionaireCardsProps) => {
             whileTap={{ scale: 0.97 }}
             onClick={() => setRows(r => r + 2)}
             aria-label={`Show ${Math.min(hiddenCount, cols * 2)} more billionaires`}
-            className="min-h-[160px] rounded-sm border border-gold/60 bg-gold/5 text-gold hover:bg-gold hover:text-primary-foreground transition-colors flex flex-col items-center justify-center gap-2 p-4"
+            className="min-h-[160px] rounded-lg border-2 border-foreground text-foreground hover:bg-secondary hover:text-secondary-foreground transition-colors flex flex-col items-center justify-center gap-2 p-4"
           >
             <span className="font-mono text-4xl leading-none">＋</span>
             <span className="font-display text-2xl tracking-wider">SEE MORE</span>
@@ -116,7 +119,7 @@ export const BillionaireCards = ({ onContinue }: BillionaireCardsProps) => {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.97 }}
           onClick={onContinue}
-          className="gradient-gold text-primary-foreground font-display text-xl sm:text-2xl px-8 sm:px-10 py-4 rounded-sm tracking-wider hover:brightness-110 transition-all"
+          className="bg-primary text-primary-foreground font-display text-xl sm:text-2xl px-8 sm:px-10 py-4 rounded-full hover:brightness-110 transition-all"
         >
           NOW LET'S TAX THEM →
         </motion.button>

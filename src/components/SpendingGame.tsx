@@ -1,30 +1,34 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
+import { Share2 } from "lucide-react";
 import { spendingItems, categoryLabels, totalBillionaireWealth, type SpendingItem } from "@/data/gameData";
+import {
+  budgetMillionsFor,
+  budgetTypeCopy,
+  buildStarter,
+  formatMoney,
+  starterBudgets,
+  type BudgetType,
+  type Purchases,
+} from "@/lib/budgetShare";
+import { trackEvent } from "@/lib/publicSubmit";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ImpactCard } from "./ImpactCard";
+import { PosterCard } from "./PosterCard";
+import { ShareActions } from "./ShareActions";
 import { CommunityInput } from "./CommunityInput";
 
 interface SpendingGameProps {
   taxRate: number;
+  initialPurchases?: Purchases;
 }
 
-interface Purchase {
-  itemId: string;
-  quantity: number;
-}
-
-const formatMoney = (millions: number): string => {
-  if (millions >= 1000) return `$${(millions / 1000).toFixed(1)}B`;
-  if (millions >= 100) return `$${millions.toFixed(0)}M`;
-  if (millions >= 1) return `$${millions.toFixed(1)}M`;
-  if (millions >= 0.1) return `$${(millions * 1000).toFixed(0)}K`;
-  return `$${(millions * 1000).toFixed(1)}K`;
-};
-
-export const SpendingGame = ({ taxRate }: SpendingGameProps) => {
-  const totalBudgetMillions = (totalBillionaireWealth * taxRate / 100) * 1000;
-  const [purchases, setPurchases] = useState<Record<string, number>>({});
+export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) => {
+  const totalBudgetMillions = budgetMillionsFor(taxRate, totalBillionaireWealth);
+  const [purchases, setPurchases] = useState<Purchases>(initialPurchases ?? {});
+  const [shareOpen, setShareOpen] = useState(false);
+  const sharePosterRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [barVisible, setBarVisible] = useState(false);
 
@@ -79,28 +83,49 @@ export const SpendingGame = ({ taxRate }: SpendingGameProps) => {
 
   const categories = ["education", "healthcare", "jobs", "infrastructure", "housing"] as const;
 
+  const applyStarter = (id: BudgetType) => {
+    trackEvent("starter_budget_clicked", { starter: id, tax_rate: taxRate });
+    setPurchases(buildStarter(id, totalBudgetMillions));
+  };
+
+  const openShare = () => {
+    trackEvent("share_opened", { tax_rate: taxRate, spent });
+    setShareOpen(true);
+  };
+
+  const stepButton =
+    "h-11 md:h-9 rounded-full font-bold text-lg md:text-base disabled:opacity-30 transition-colors";
+
   const budgetBar = (
-    <div className="bg-background/95 backdrop-blur border-b border-border py-3 px-4">
+    <div className="bg-background border-b-2 border-border py-3 px-4">
       <div className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-2">
-          <span className="font-mono text-base text-muted-foreground">
-            SPENT: <span className="text-crimson font-bold">{formatMoney(spent)}</span>
+        <div className="flex justify-between items-center gap-3 mb-2">
+          <span className="font-mono text-sm sm:text-base text-muted-foreground">
+            SPENT: <span className="text-foreground font-bold">{formatMoney(spent)}</span>
           </span>
-          <span className="font-mono text-base text-muted-foreground">
-            REMAINING: <span className="text-emerald font-bold">{formatMoney(remaining)}</span>
+          {spent > 0 && (
+            <button
+              type="button"
+              onClick={openShare}
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground font-display text-base px-4 h-9 hover:opacity-90 transition-opacity"
+            >
+              <Share2 className="w-4 h-4" />
+              Share my budget
+            </button>
+          )}
+          <span className="font-mono text-sm sm:text-base text-muted-foreground text-right">
+            LEFT: <span className="text-foreground font-bold">{formatMoney(remaining)}</span>
           </span>
         </div>
-        <div className="h-4 bg-muted rounded-sm overflow-hidden">
+        <div className="h-4 bg-muted rounded-full overflow-hidden">
           <motion.div
-            className="h-full gradient-gold rounded-sm"
+            className="h-full bg-primary rounded-full"
             animate={{ width: `${Math.min(percentSpent, 100)}%` }}
             transition={{ type: "spring", stiffness: 100 }}
           />
         </div>
         <div className="text-center mt-1">
-          <span className="font-mono text-sm text-muted-foreground">
-            {percentSpent.toFixed(1)}% allocated
-          </span>
+          <span className="font-mono text-sm text-muted-foreground">{percentSpent.toFixed(1)}% allocated</span>
         </div>
       </div>
     </div>
@@ -108,24 +133,49 @@ export const SpendingGame = ({ taxRate }: SpendingGameProps) => {
 
   return (
     <section ref={sectionRef} className="py-20 px-4 max-w-6xl mx-auto">
-      {barVisible && typeof document !== "undefined" && createPortal(
+      {barVisible && !shareOpen && typeof document !== "undefined" && createPortal(
         <div className="fixed top-0 left-0 right-0 z-50 shadow-lg">{budgetBar}</div>,
         document.body
       )}
       <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
         <div className="text-center mb-8">
-          <h2 className="font-display text-5xl md:text-7xl text-foreground mb-4">
-            SPEND THE <span className="text-gold">MONEY</span>
+          <h2 className="font-poster text-[clamp(3rem,13vw,7rem)] mb-6">
+            <span className="block">
+              SPEND <span className="font-script text-[0.5em] ml-1">the</span>
+            </span>
+            <span className="block">MONEY</span>
           </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">
-            You have <span className="text-gold font-bold">{formatMoney(totalBudgetMillions)}</span> from a {taxRate}% wealth tax. 
+          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
+            You have <span className="text-foreground font-bold">{formatMoney(totalBudgetMillions)}</span> from a {taxRate}% wealth tax.
             How would you invest it in Florida?
           </p>
         </div>
 
+        {/* One-tap starting points */}
+        <div className="flex flex-wrap justify-center gap-2 mb-8">
+          {starterBudgets.map((starter) => (
+            <button
+              key={starter.id}
+              type="button"
+              onClick={() => applyStarter(starter.id)}
+              className="rounded-full border-2 border-foreground px-4 h-10 font-display text-base hover:bg-secondary hover:text-secondary-foreground transition-colors"
+            >
+              {budgetTypeCopy[starter.id].label}
+            </button>
+          ))}
+          {spent > 0 && (
+            <button
+              type="button"
+              onClick={() => setPurchases({})}
+              className="rounded-full px-4 h-10 font-display text-base text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
+            >
+              Start over
+            </button>
+          )}
+        </div>
+
         {/* Inline budget bar (in-flow copy) */}
         <div className="mb-8 -mx-4">{budgetBar}</div>
-
 
         {/* Shopping items by category */}
         {categories.map(cat => {
@@ -134,7 +184,7 @@ export const SpendingGame = ({ taxRate }: SpendingGameProps) => {
           return (
             <div key={cat} className="mb-10">
               <h3 className="font-display text-3xl md:text-4xl text-foreground mb-4 flex items-center gap-3">
-                <span className={`w-3 h-3 rounded-full bg-${catInfo.color}`} />
+                <span className="w-3 h-3 bg-primary" />
                 {catInfo.label}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -147,19 +197,22 @@ export const SpendingGame = ({ taxRate }: SpendingGameProps) => {
                   const bigStep = item.costPerUnit < 0.1 ? 100 : item.costPerUnit < 1 ? 10 : 1;
 
                   return (
-                    <div key={item.id} className="bg-card border border-border rounded-sm p-4 md:p-5 hover:border-gold/30 transition-colors">
+                    <div
+                      key={item.id}
+                      className={`bg-card border-2 rounded-lg p-4 md:p-5 transition-colors ${qty > 0 ? "border-foreground" : "border-border"}`}
+                    >
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
                             <span className="text-4xl md:text-4xl">{item.emoji}</span>
-                            <h4 className="text-foreground font-semibold text-3xl md:text-2xl">{item.name}</h4>
+                            <h4 className="text-foreground text-3xl md:text-2xl">{item.name}</h4>
                           </div>
-                          <p className="text-muted-foreground text-lg md:text-base mt-1">{item.description}</p>
-                          <p className="font-mono text-lg md:text-base text-gold mt-1">
+                          <p className="text-muted-foreground text-lg md:text-base mt-2">{item.description}</p>
+                          <p className="font-mono text-lg md:text-base text-foreground font-bold mt-1">
                             {formatMoney(item.costPerUnit)} per {item.unit}
                           </p>
                           {item.realWorldContext && (
-                            <p className="text-crimson text-lg md:text-base mt-1 italic">📌 {item.realWorldContext}</p>
+                            <p className="text-muted-foreground text-lg md:text-base mt-1 italic">📌 {item.realWorldContext}</p>
                           )}
                         </div>
                       </div>
@@ -169,14 +222,14 @@ export const SpendingGame = ({ taxRate }: SpendingGameProps) => {
                             onClick={() => removeItem(item, 1)}
                             disabled={qty === 0}
                             aria-label={`Decrease ${item.name} quantity by 1`}
-                            className="w-10 h-10 md:w-8 md:h-8 rounded-sm bg-muted text-foreground font-bold text-lg md:text-base disabled:opacity-30 hover:bg-crimson/20 transition-colors"
+                            className={`${stepButton} w-11 md:w-9 border-2 border-foreground text-foreground hover:bg-muted`}
                           >−</button>
                           {bigStep > 1 && (
                             <button
                               onClick={() => removeItem(item, bigStep)}
                               disabled={qty < bigStep}
                               aria-label={`Decrease ${item.name} quantity by ${bigStep}`}
-                              className="px-2 h-10 md:h-8 rounded-sm bg-muted text-foreground text-sm md:text-xs disabled:opacity-30 hover:bg-crimson/20 transition-colors"
+                              className={`${stepButton} px-3 text-sm md:text-xs border-2 border-foreground text-foreground hover:bg-muted`}
                             >−{bigStep}</button>
                           )}
                           <span className="font-mono text-foreground font-bold min-w-[60px] text-center text-2xl md:text-xl">
@@ -187,18 +240,18 @@ export const SpendingGame = ({ taxRate }: SpendingGameProps) => {
                               onClick={() => addItem(item, bigStep)}
                               disabled={!canAfford}
                               aria-label={`Increase ${item.name} quantity by ${bigStep}`}
-                              className="px-2 h-10 md:h-8 rounded-sm bg-muted text-foreground text-sm md:text-xs disabled:opacity-30 hover:bg-emerald/20 transition-colors"
+                              className={`${stepButton} px-3 text-sm md:text-xs bg-secondary text-secondary-foreground hover:opacity-90`}
                             >+{bigStep}</button>
                           )}
                           <button
                             onClick={() => addItem(item, 1)}
                             disabled={!canAfford}
                             aria-label={`Increase ${item.name} quantity by 1`}
-                            className="w-10 h-10 md:w-8 md:h-8 rounded-sm bg-muted text-foreground font-bold text-lg md:text-base disabled:opacity-30 hover:bg-emerald/20 transition-colors"
+                            className={`${stepButton} w-11 md:w-9 bg-primary text-primary-foreground hover:opacity-90`}
                           >+</button>
                         </div>
                         {qty > 0 && (
-                          <span className="font-mono text-xl md:text-lg text-gold">{formatMoney(totalCost)}</span>
+                          <span className="font-mono text-xl md:text-lg text-foreground font-bold">{formatMoney(totalCost)}</span>
                         )}
                       </div>
                     </div>
@@ -222,6 +275,17 @@ export const SpendingGame = ({ taxRate }: SpendingGameProps) => {
           />
         )}
       </motion.div>
+
+      <Dialog open={shareOpen} onOpenChange={setShareOpen}>
+        <DialogContent className="max-w-sm max-h-[92vh] overflow-y-auto rounded-lg border-2 border-foreground">
+          <DialogTitle className="font-display text-3xl">Share my budget</DialogTitle>
+          <DialogDescription className="sr-only">Share, copy a link to, or save an image of your budget.</DialogDescription>
+          <div className="w-full max-w-[270px] mx-auto rounded-lg overflow-hidden border-2 border-foreground">
+            <PosterCard ref={sharePosterRef} purchases={purchases} taxRate={taxRate} />
+          </div>
+          <ShareActions posterRef={sharePosterRef} purchases={purchases} taxRate={taxRate} />
+        </DialogContent>
+      </Dialog>
     </section>
   );
 };

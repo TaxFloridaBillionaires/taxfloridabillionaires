@@ -147,11 +147,11 @@ export const spendingItems: SpendingItem[] = [
 ];
 
 export const categoryLabels: Record<string, { label: string; color: string }> = {
-  education: { label: "Early Childhood Education", color: "gold" },
-  healthcare: { label: "Healthcare & Medicaid", color: "crimson" },
-  infrastructure: { label: "Infrastructure & Revenue", color: "emerald" },
+  education: { label: "Early Childhood Education", color: "primary" },
+  healthcare: { label: "Healthcare & Medicaid", color: "primary" },
+  infrastructure: { label: "Infrastructure & Revenue", color: "primary" },
   housing: { label: "Affordable Housing", color: "primary" },
-  jobs: { label: "Protecting Jobs", color: "secondary" },
+  jobs: { label: "Protecting Jobs", color: "primary" },
 };
 
 export const floridaFacts = {

@@ -75,7 +75,7 @@ const Press = () => {
       />
 
       <main className="mx-auto w-full max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
-        <p className="font-display text-sm tracking-[0.3em] text-gold sm:text-base">PRESS</p>
+        <p className="font-display text-sm tracking-[0.3em] text-foreground sm:text-base">PRESS</p>
         <h1 className="mt-3 font-display text-4xl leading-[0.95] tracking-wide sm:text-6xl">
           TAX FLORIDA BILLIONAIRES ENDORSES 9-CANDIDATE GENERAL ELECTION SLATE
         </h1>
@@ -84,11 +84,11 @@ const Press = () => {
           that invest in Florida families and workers.
         </p>
 
-        <div className="mt-8 border-y border-gold/30 py-4 text-sm uppercase tracking-widest text-muted-foreground">
+        <div className="mt-8 border-y border-foreground/30 py-4 text-sm uppercase tracking-widest text-muted-foreground">
           <p>For Immediate Release — August 19, 2026</p>
           <p className="mt-1 normal-case tracking-normal">
             Contact: Robert Davis, Project Lead, Tax Florida Billionaires ·{" "}
-            <a href="tel:+19549008728" className="text-gold hover:underline">
+            <a href="tel:+19549008728" className="text-foreground hover:underline">
               (954) 900-8728
             </a>
           </p>
@@ -112,7 +112,7 @@ const Press = () => {
             early childhood education, healthcare access and the public services Florida families
             need most.
           </p>
-          <blockquote className="border-l-4 border-gold pl-5 text-lg italic sm:text-xl">
+          <blockquote className="border-l-4 border-foreground pl-5 text-lg italic sm:text-xl">
             “Florida has the resources to invest in its future. What we need are leaders willing to
             ask the wealthiest households to contribute their fair share toward the common good. The
             candidates we are endorsing today understand what most Floridians already know: our
@@ -137,12 +137,12 @@ const Press = () => {
           <h2 className="font-display text-3xl tracking-wide sm:text-4xl">THE 2026 ENDORSED SLATE</h2>
           {slate.map((group) => (
             <div key={group.group} className="mt-8">
-              <h3 className="font-display text-xl tracking-[0.2em] text-gold sm:text-2xl">
+              <h3 className="font-display text-xl tracking-[0.2em] text-foreground sm:text-2xl">
                 {group.group.toUpperCase()}
               </h3>
               <ul className="mt-4 space-y-4">
                 {group.items.map((c) => (
-                  <li key={c.name + c.office} className="border-l-2 border-gold/25 pl-4">
+                  <li key={c.name + c.office} className="border-l-2 border-foreground/25 pl-4">
                     <p className="font-bold">{c.name}</p>
                     <p className="text-sm uppercase tracking-wider text-muted-foreground">
                       {c.office}
@@ -166,13 +166,13 @@ const Press = () => {
             residents set a rate on the state’s billionaire fortunes and allocate the revenue across
             early childhood education, healthcare, housing and other public priorities.
           </p>
-          <p className="mt-6 text-center font-display text-2xl tracking-[0.4em] text-gold">###</p>
+          <p className="mt-6 text-center font-display text-2xl tracking-[0.4em] text-foreground">###</p>
         </section>
 
         <div className="mt-12 flex flex-wrap gap-3">
           <Link
             to="/endorsements"
-            className="inline-flex items-center gap-2 rounded-sm border-2 border-gold px-5 py-2.5 font-display text-lg tracking-wider text-gold transition-colors hover:bg-gold hover:text-background"
+            className="inline-flex items-center gap-2 rounded-sm border-2 border-foreground px-5 py-2.5 font-display text-lg tracking-wider text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             SEE ALL ENDORSEMENTS →
           </Link>
