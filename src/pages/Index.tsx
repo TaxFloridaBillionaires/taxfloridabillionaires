@@ -7,7 +7,8 @@ import { TaxSlider } from "@/components/TaxSlider";
 import { SpendingGame } from "@/components/SpendingGame";
 import { SharedBudget } from "@/components/SharedBudget";
 import { totalBillionaireWealth } from "@/data/gameData";
-import { decodeBudget, type Purchases } from "@/lib/budgetShare";
+import { decodeBudget, decodeSavedBudget, shortCodeFrom, type Purchases } from "@/lib/budgetShare";
+import { loadSavedBudget } from "@/lib/savedBudgets";
 import { trackEvent } from "@/lib/publicSubmit";
 
 const useScrollTracker = (ref: React.RefObject<HTMLDivElement | null>, eventName: string) => {
@@ -31,9 +32,24 @@ const useScrollTracker = (ref: React.RefObject<HTMLDivElement | null>, eventName
 
 const Index = () => {
   const [taxRate, setTaxRate] = useState<number | null>(null);
-  // A budget opened from a shared link (?rate=...&b=...)
+  // A budget opened from a shared link: short (?s=code) or long (?rate=...&b=...)
   const [params, setParams] = useSearchParams();
-  const shared = useMemo(() => decodeBudget(params, totalBillionaireWealth), [params]);
+  const code = useMemo(() => shortCodeFrom(params), [params]);
+  const [saved, setSaved] = useState<{ code: string; budget: ReturnType<typeof decodeBudget> } | null>(null);
+  useEffect(() => {
+    if (!code) return;
+    let live = true;
+    loadSavedBudget(code).then((record) => {
+      if (live) setSaved({ code, budget: record ? decodeSavedBudget(record, totalBillionaireWealth) : null });
+    });
+    return () => {
+      live = false;
+    };
+  }, [code]);
+  const shared = useMemo(
+    () => (code ? (saved?.code === code ? saved.budget : null) : decodeBudget(params, totalBillionaireWealth)),
+    [code, saved, params],
+  );
   const [seed, setSeed] = useState<{ purchases: Purchases; key: number } | null>(null);
   const billionaireRef = useRef<HTMLDivElement>(null);
   const taxRef = useRef<HTMLDivElement>(null);

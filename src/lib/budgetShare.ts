@@ -74,6 +74,31 @@ export const shareQuery = (rate: number, purchases: Purchases): string =>
 export const shareUrl = (rate: number, purchases: Purchases): string =>
   `${SHARE_ORIGIN}/?${shareQuery(rate, purchases)}`;
 
+/** Short links carry only a code ("?s=K7m2pQ"); the budget itself is saved in the backend. */
+const SHORT_CODE = /^[A-Za-z0-9]{6,10}$/;
+
+export const shortShareUrl = (code: string): string => `${SHARE_ORIGIN}/?s=${code}`;
+
+export const shortCodeFrom = (params: URLSearchParams): string | null => {
+  const code = params.get("s");
+  return code && SHORT_CODE.test(code) ? code : null;
+};
+
+export interface SavedBudget {
+  rate: number;
+  items: string;
+}
+
+/** What gets saved for a short link. Items are sorted so the same budget is always saved the same way. */
+export const savedBudgetFor = (rate: number, purchases: Purchases): SavedBudget => ({
+  rate,
+  items: encodePurchases(Object.fromEntries(Object.entries(purchases).sort(([a], [b]) => a.localeCompare(b)))),
+});
+
+/** A saved budget goes through the same checks as a long link before it is shown. */
+export const decodeSavedBudget = (saved: SavedBudget, wealthBillions: number) =>
+  decodeBudget(new URLSearchParams({ rate: String(saved.rate), b: saved.items }), wealthBillions);
+
 export const shareText = (rate: number, purchases: Purchases): string =>
   `I'd tax Florida's billionaires ${rate}% a year and put ${formatMoney(totalSpent(purchases))} into ${
     budgetTypeCopy[budgetType(purchases)].goesTo

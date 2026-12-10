@@ -26,16 +26,63 @@ const EventSchema = z.object({
   properties: z.record(z.unknown()).optional(),
 });
 
+// Same shape the site puts in long share links: "item_id-qty.item_id-qty".
+const BUDGET_ITEMS = /^[a-z0-9_]+-[0-9]{1,9}(\.[a-z0-9_]+-[0-9]{1,9})*$/;
+const BUDGET_CODE = /^[A-Za-z0-9]{6,10}$/;
+
+const SaveBudgetSchema = z.object({
+  type: z.literal("save_budget"),
+  rate: z.number().min(0.5).max(15).multipleOf(0.5),
+  items: z.string().max(2000).regex(BUDGET_ITEMS),
+});
+
+const LoadBudgetSchema = z.object({
+  type: z.literal("load_budget"),
+  code: z.string().regex(BUDGET_CODE),
+});
+
 const BodySchema = z.discriminatedUnion("type", [
   SuggestionSchema,
   EmailSignupSchema,
   EventSchema,
+  SaveBudgetSchema,
+  LoadBudgetSchema,
 ]);
+
+// No 0/O, 1/l/I, so a code read aloud or retyped is hard to get wrong.
+const CODE_ALPHABET = "23456789abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
+function newBudgetCode(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
+}
+
+/** The same budget always gets the same code, so repeat shares add no rows. */
+async function saveBudget(rate: number, items: string): Promise<string> {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const existing = await admin
+      .from("saved_budgets")
+      .select("code")
+      .eq("rate", rate)
+      .eq("items", items)
+      .maybeSingle();
+    if (existing.error) throw existing.error;
+    if (existing.data) return existing.data.code;
+
+    const code = newBudgetCode();
+    const { error } = await admin.from("saved_budgets").insert({ code, rate, items });
+    if (!error) return code;
+    // 23505: the code is taken, or someone saved this budget a moment ago. Try again.
+    if ((error as { code?: string }).code !== "23505") throw error;
+  }
+  throw new Error("could not save budget");
+}
 
 const RATE_LIMITS: Record<string, { windowSec: number; max: number }> = {
   suggestion: { windowSec: 60, max: 5 },
   email_signup: { windowSec: 60, max: 5 },
   event: { windowSec: 60, max: 60 },
+  save_budget: { windowSec: 60, max: 20 },
+  load_budget: { windowSec: 60, max: 60 },
 };
 
 function getIp(req: Request): string {
@@ -120,6 +167,19 @@ Deno.serve(async (req) => {
       });
       if (error) throw error;
       return json({ ok: true });
+    }
+    if (data.type === "save_budget") {
+      return json({ ok: true, code: await saveBudget(data.rate, data.items) });
+    }
+    if (data.type === "load_budget") {
+      const { data: row, error } = await admin
+        .from("saved_budgets")
+        .select("rate, items")
+        .eq("code", data.code)
+        .maybeSingle();
+      if (error) throw error;
+      if (!row) return json({ error: "not found" }, 404);
+      return json({ ok: true, rate: Number(row.rate), items: row.items });
     }
     return json({ error: "unsupported" }, 400);
   } catch (err) {

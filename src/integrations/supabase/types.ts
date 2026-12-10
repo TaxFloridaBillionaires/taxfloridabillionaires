@@ -189,6 +189,28 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_budgets: {
+        Row: {
+          code: string
+          created_at: string
+          items: string
+          rate: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          items: string
+          rate: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          items?: string
+          rate?: number
+        }
+        Relationships: []
+      }
       suppressed_emails: {
         Row: {
           created_at: string

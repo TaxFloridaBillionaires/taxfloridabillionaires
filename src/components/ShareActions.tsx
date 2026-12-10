@@ -3,6 +3,7 @@ import { Check, Download, Link as LinkIcon, Share2 } from "lucide-react";
 import { toBlob } from "html-to-image";
 import { shareText, shareUrl, totalSpent, type Purchases } from "@/lib/budgetShare";
 import { trackEvent } from "@/lib/publicSubmit";
+import { shortUrlFor } from "@/lib/savedBudgets";
 
 interface ShareActionsProps {
   posterRef: RefObject<HTMLDivElement>;
@@ -28,18 +29,34 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
   const [busy, setBusy] = useState(false);
 
   const text = shareText(taxRate, purchases);
-  const url = shareUrl(taxRate, purchases);
+  const longUrl = shareUrl(taxRate, purchases);
   const eventProps = { tax_rate: taxRate, spent: totalSpent(purchases) };
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const copyLink = async () => {
     trackEvent("tell_a_friend_clicked", eventProps);
-    try {
-      await navigator.clipboard.writeText(`${text}\n${url}`);
+    // The short link is saved while the copy is already under way, so Safari still allows it.
+    const url = shortUrlFor(taxRate, purchases);
+    const body = url.then((u) => `${text}\n${u}`);
+    const done = () => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    };
+    try {
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+        const blob = body.then((t) => new Blob([t], { type: "text/plain" }));
+        await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+      } else {
+        await navigator.clipboard.writeText(await body);
+      }
+      done();
     } catch {
-      window.prompt("Copy this link", url);
+      try {
+        await navigator.clipboard.writeText(await body);
+        done();
+      } catch {
+        window.prompt("Copy this link", await url);
+      }
     }
   };
 
@@ -67,8 +84,13 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
     if (busy) return;
     trackEvent("share_clicked", eventProps);
     setBusy(true);
+    let url = longUrl;
     try {
-      const blob = posterRef.current ? await renderPoster(posterRef.current).catch(() => null) : null;
+      const [blob, short] = await Promise.all([
+        posterRef.current ? renderPoster(posterRef.current).catch(() => null) : null,
+        shortUrlFor(taxRate, purchases),
+      ]);
+      url = short;
       const file = blob ? new File([blob], FILE_NAME, { type: "image/png" }) : null;
       if (file && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text: `${text}\n${url}` });

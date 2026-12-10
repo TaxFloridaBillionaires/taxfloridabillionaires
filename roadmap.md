@@ -1,3 +1,7 @@
+# Short share links
+
+- [x] Copy link and Share give a short saved-budget link that reopens the same choices; long links still open. Checked in a browser on desktop and phone widths; 23 tests pass.
+
 # Spending groups
 
 - [x] List Pre-K Teacher Salary and School Counselors under Protecting Jobs and include both in Schools first and Jobs first; verified in the browser and with 12 passing tests.

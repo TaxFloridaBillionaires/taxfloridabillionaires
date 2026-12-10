@@ -10,3 +10,4 @@
 - Display lettering uses the `font-poster` (wide), `font-display` (condensed) and `font-script` (brush accent) classes; do not set font families inline, so a typeface change stays in `src/index.css`.
 - Share-link format, budget type, starter budgets and impact totals live in `src/lib/budgetShare.ts` with tests; the poster, share text and shared-link view all read from it so they cannot disagree.
 - `PosterCard` sizes everything in container-width units from a 360px base so the same markup renders on screen and exports as a 1080x1920 image.
+- Short share links (`?s=code`) save the budget through the `public-submit` function into `saved_budgets`, which has no direct client access; `src/lib/savedBudgets.ts` falls back to the long link when saving fails, and long links must keep opening, so sharing never depends on the backend being up.

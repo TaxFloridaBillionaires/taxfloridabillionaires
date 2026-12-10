@@ -5,6 +5,10 @@ import {
   budgetType,
   buildStarter,
   decodeBudget,
+  decodeSavedBudget,
+  savedBudgetFor,
+  shortCodeFrom,
+  shortShareUrl,
   impactLines,
   shareQuery,
   starterBudgets,
@@ -25,6 +29,32 @@ describe("budget type", () => {
     // $50M schools, $50M transit
     expect(budgetType({ prek_classroom: 100, public_transit: 1 })).toBe("mixed");
     expect(budgetType({})).toBe("mixed");
+  });
+});
+
+describe("short share links", () => {
+  it("reopen the exact same rate and spending choices", () => {
+    const purchases = { clean_water: 300, shelter_retrofit: 100, affordable_housing: 5 };
+    const saved = savedBudgetFor(1, purchases);
+    expect(decodeSavedBudget(saved, 100000)).toEqual({ rate: 1, purchases });
+  });
+
+  it("save the same budget the same way whatever order it was built in", () => {
+    expect(savedBudgetFor(2, { school_meals: 3, prek_classroom: 5 })).toEqual(
+      savedBudgetFor(2, { prek_classroom: 5, school_meals: 3 }),
+    );
+  });
+
+  it("are just the site address and a short code", () => {
+    const url = shortShareUrl("K7m2pQ");
+    expect(url).toBe("https://taxfloridabillionaires.com/?s=K7m2pQ");
+    expect(shortCodeFrom(new URL(url).searchParams)).toBe("K7m2pQ");
+  });
+
+  it("ignore codes that are not letters and digits", () => {
+    expect(shortCodeFrom(new URLSearchParams("s=abc"))).toBeNull();
+    expect(shortCodeFrom(new URLSearchParams("s=K7m2p%3CQ"))).toBeNull();
+    expect(shortCodeFrom(new URLSearchParams("rate=2"))).toBeNull();
   });
 });
 
