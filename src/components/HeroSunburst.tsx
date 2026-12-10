@@ -12,23 +12,12 @@ const rays = Array.from({ length: 7 }, (_, i) => {
 
 const sun = "M -100 0 C -108 -56 -55 -105 0 -100 C 59 -106 108 -51 100 0 Z";
 
-function CutoutRay({ d, index, progress, reducedMotion, highlight = false }: {
-  d: string; index: number; progress: MotionValue<number>; reducedMotion: boolean; highlight?: boolean;
-}) {
-  const rotate = useTransform(progress, [0, 0.3, 1], [0, (index - 3) * 1.3, (index - 3) * 1.6]);
-  return <motion.path d={d} data-testid={highlight ? undefined : "hero-sun-ray"} style={reducedMotion ? undefined : { rotate, transformOrigin: "0px 0px" }} />;
-}
-
 export function HeroSunburst({ progress }: { progress: MotionValue<number> }) {
   const reducedMotion = useReducedMotion();
   const id = useId().replace(/:/g, "");
-  const rotateX = useTransform(progress, [0, 0.3, 1], [0, 16, 22]);
-  const rotateY = useTransform(progress, [0, 0.3, 1], [0, -10, -14]);
-  const rotateZ = useTransform(progress, [0, 0.3, 1], [0, -4, -5]);
-  const scale = useTransform(progress, [0, 0.3, 1], [1, 1.08, 1.12]);
-  const sweepStart = useTransform(progress, [0, 0.16, 0.35], [-3200, -450, 1800]);
-  const sweepEnd = useTransform(progress, [0, 0.16, 0.35], [-2400, 350, 2600]);
-  const glow = useTransform(progress, [0, 0.12, 0.22, 0.4], [0, 0.12, 0.46, 0]);
+  // Move only the light band: the seven cutouts never transform.
+  const sweepStart = useTransform(progress, [0, 0.24], [-1500, 100]);
+  const sweepEnd = useTransform(progress, [0, 0.24], [-1050, 550]);
 
   return (
     <span className="hero-sun-anchor" aria-hidden="true" data-testid="hero-sunburst">
@@ -36,28 +25,22 @@ export function HeroSunburst({ progress }: { progress: MotionValue<number> }) {
         viewBox="-100 -100 200 100"
         className="hero-sun-art"
         data-testid="hero-sun-art"
-        style={reducedMotion ? undefined : { rotateX, rotateY, rotateZ, scale }}
       >
         <defs>
-          <motion.linearGradient id={`${id}-sweep`} gradientUnits="userSpaceOnUse" x1={sweepStart} x2={sweepEnd} y1="-900" y2="0">
+          <motion.linearGradient id={`${id}-sweep`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={sweepStart} y2={sweepEnd} data-testid="hero-sun-shine">
             <stop offset="0" stopColor="hsl(var(--foreground))" stopOpacity="0" />
-            <stop offset="0.5" stopColor="hsl(var(--foreground))" stopOpacity="0.35" />
+            <stop offset="0.5" stopColor="hsl(var(--foreground))" stopOpacity="0.9" />
             <stop offset="1" stopColor="hsl(var(--foreground))" stopOpacity="0" />
           </motion.linearGradient>
-          <radialGradient id={`${id}-glow`}>
-            <stop stopColor="hsl(var(--foreground))" stopOpacity="0.6" />
-            <stop offset="1" stopColor="hsl(var(--foreground))" stopOpacity="0" />
-          </radialGradient>
         </defs>
         <g fill="hsl(var(--rally))">
-          {rays.map((d, i) => <CutoutRay key={i} d={d} index={i} progress={progress} reducedMotion={!!reducedMotion} />)}
+          {rays.map((d, i) => <path key={i} d={d} data-testid="hero-sun-ray" />)}
           <path d={sun} />
         </g>
         {!reducedMotion && <g fill={`url(#${id}-sweep)`}>
-          {rays.map((d, i) => <CutoutRay key={i} d={d} index={i} progress={progress} reducedMotion={false} highlight />)}
+          {rays.map((d, i) => <path key={i} d={d} />)}
           <path d={sun} />
         </g>}
-        {!reducedMotion && <motion.ellipse cx="0" cy="-120" rx="520" ry="320" fill={`url(#${id}-glow)`} style={{ opacity: glow }} />}
       </motion.svg>
     </span>
   );

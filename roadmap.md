@@ -1,5 +1,7 @@
 # Seven-ray headline
 
+- [x] Keep the sun fixed with a bold downward shine; checked desktop, tablet, phone and reduced motion. All 26 tests pass.
+
 - [x] Apply the selected scissor-cut sun; verified seven curved rays, individual fan motion, desktop, tablet, phone and reduced motion.
 - [x] Add seven sharp rays above FLORIDA with scroll-driven perspective and a light sweep; checked desktop, phone, reduced motion, and all 26 existing tests.
 
