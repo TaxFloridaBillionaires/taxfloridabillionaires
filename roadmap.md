@@ -1,3 +1,7 @@
+# Seven-ray headline
+
+- [x] Add seven sharp rays above FLORIDA with scroll-driven perspective and a light sweep; checked desktop, phone, reduced motion, and all 26 existing tests.
+
 # Short share links
 
 - [x] Copy link and Share give a short saved-budget link that reopens the same choices; long links still open. Checked in a browser on desktop and phone widths; 23 tests pass.

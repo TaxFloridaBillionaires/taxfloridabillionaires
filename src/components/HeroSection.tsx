@@ -1,24 +1,31 @@
-import { motion } from "framer-motion";
+import { motion, useScroll } from "framer-motion";
+import { useRef } from "react";
 import { AnimatedCounter } from "./AnimatedCounter";
+import { HeroSunburst } from "./HeroSunburst";
 
 interface HeroSectionProps {
   onStart: () => void;
 }
 
 export const HeroSection = ({ onStart }: HeroSectionProps) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-start pt-8 sm:justify-center sm:py-16 px-6 overflow-hidden">
+    <section ref={sectionRef} className="relative isolate min-h-screen flex flex-col items-center justify-start pt-8 sm:justify-center sm:py-16 px-6 overflow-hidden">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
         className="text-center w-full max-w-5xl relative z-10"
       >
-        <h1 className="inline-block text-left text-foreground">
-          <span className="block font-poster text-[clamp(5.5rem,27vw,13rem)]">TAX</span>
-          <span className="block font-poster text-[clamp(3.3rem,16.2vw,9.5rem)]">FLORIDA</span>
-          <span className="block font-display text-[clamp(3.3rem,15.6vw,8.75rem)] leading-[0.92]">BILLIONAIRES</span>
-          <span className="flex items-baseline gap-[0.25em] mt-2 font-display text-[clamp(1.9rem,8.6vw,4.75rem)] leading-none">
+        <h1 className="relative isolate inline-block text-left text-foreground">
+          <span className="relative z-10 block font-poster text-[clamp(5.5rem,27vw,13rem)]">TAX</span>
+          <span className="relative block font-poster text-[clamp(3.3rem,16.2vw,9.5rem)]">
+            <HeroSunburst progress={scrollYProgress} />
+            <span className="relative z-10">FLORIDA</span>
+          </span>
+          <span className="relative z-10 block font-display text-[clamp(3.3rem,15.6vw,8.75rem)] leading-[0.92]">BILLIONAIRES</span>
+          <span className="relative z-10 flex items-baseline gap-[0.25em] mt-2 font-display text-[clamp(1.9rem,8.6vw,4.75rem)] leading-none">
             <span className="font-script text-[0.85em]">to</span>
             FUND OUR FUTURE
           </span>

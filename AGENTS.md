@@ -1,5 +1,7 @@
 # Architecture rules
 
+- `HeroSunburst` draws exactly seven SVG wedges and uses the hero's Framer Motion scroll value for CSS perspective and a light sweep; reduced-motion visitors get a static sun, avoiding a WebGL dependency for this decorative effect.
+
 - Spending bulk controls use `src/lib/spendingSteps.ts` to offer 100, 10 or single units based on the full selected budget, so every card follows the same rule.
 
 - GitHub Pages deploys the Vite `dist` artifact using Bun and the checked-in text `bun.lock`, with frozen dependency installation; the npm lockfile is not the deployment source of truth because it can lag project dependency changes.
