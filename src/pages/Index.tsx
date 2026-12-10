@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Head } from "@/components/Head";
-import { motion } from "framer-motion";
 import { HeroSection } from "@/components/HeroSection";
 import { BillionaireCards } from "@/components/BillionaireCards";
 import { TaxSlider } from "@/components/TaxSlider";
@@ -9,7 +8,6 @@ import { SpendingGame } from "@/components/SpendingGame";
 import { SharedBudget } from "@/components/SharedBudget";
 import { totalBillionaireWealth } from "@/data/gameData";
 import { decodeBudget, type Purchases } from "@/lib/budgetShare";
-import { VoterPanel, VoterTrigger } from "@/components/VoterPanel";
 import { trackEvent } from "@/lib/publicSubmit";
 
 const useScrollTracker = (ref: React.RefObject<HTMLDivElement | null>, eventName: string) => {
@@ -33,7 +31,6 @@ const useScrollTracker = (ref: React.RefObject<HTMLDivElement | null>, eventName
 
 const Index = () => {
   const [taxRate, setTaxRate] = useState<number | null>(null);
-  const [voterOpen, setVoterOpen] = useState(false);
   // A budget opened from a shared link (?rate=...&b=...)
   const [params, setParams] = useSearchParams();
   const shared = useMemo(() => decodeBudget(params, totalBillionaireWealth), [params]);
@@ -50,9 +47,6 @@ const Index = () => {
     ref.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // Shift page left by 25% on desktop when panel is open; no shift on mobile (bottom sheet)
-  const isDesktop = typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches;
-
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Head
@@ -62,11 +56,7 @@ const Index = () => {
         ogTitle="Tax Florida Billionaires — Interactive Wealth Tax Simulator"
         ogDescription="Set a wealth tax rate on Florida's billionaires, see exactly how much revenue it raises, then spend it on early childhood education, healthcare, housing and hurricane resilience."
       />
-      <motion.div
-        animate={{ x: voterOpen && isDesktop ? "-25%" : "0%" }}
-        transition={{ type: "tween", duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        onClick={() => voterOpen && setVoterOpen(false)}
-      >
+      <div>
         {shared && (
           <SharedBudget
             rate={shared.rate}
@@ -86,7 +76,7 @@ const Index = () => {
           />
         )}
 
-        <HeroSection onStart={() => scrollTo(billionaireRef)} onOpenVoter={() => setVoterOpen(true)} />
+        <HeroSection onStart={() => scrollTo(billionaireRef)} />
 
       <div ref={billionaireRef}>
         <BillionaireCards onContinue={() => scrollTo(taxRef)} />
@@ -126,10 +116,7 @@ const Index = () => {
           @taxfloridabillionaires
         </a>
       </footer>
-      </motion.div>
-
-      <VoterTrigger onOpen={() => setVoterOpen(true)} />
-      <VoterPanel isOpen={voterOpen} onClose={() => setVoterOpen(false)} />
+      </div>
     </div>
   );
 };

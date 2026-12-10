@@ -3,7 +3,6 @@ import { AnimatedCounter } from "./AnimatedCounter";
 
 interface HeroSectionProps {
   onStart: () => void;
-  onOpenVoter: () => void;
 }
 
 export const HeroSection = ({ onStart }: HeroSectionProps) => {
