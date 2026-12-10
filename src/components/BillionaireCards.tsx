@@ -27,12 +27,12 @@ const BillionaireCard = ({ b, index }: { b: Billionaire; index: number }) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
       viewport={{ once: true }}
       transition={{ delay: index * 0.05 }}
       tabIndex={0}
-      className="bg-card border-2 border-border rounded-lg p-4 md:p-5 hover:border-foreground focus:border-foreground transition-colors group cursor-pointer"
+      className="h-full bg-card border-2 border-border rounded-lg p-4 md:p-5 hover:border-foreground focus:border-foreground transition-colors group cursor-pointer"
     >
       <div className="flex items-start justify-between mb-2 md:mb-3">
         <span className="text-4xl md:text-5xl">{b.emoji}</span>
