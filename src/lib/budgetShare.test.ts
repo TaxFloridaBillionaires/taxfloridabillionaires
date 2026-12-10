@@ -132,6 +132,16 @@ describe("school staff grouping", () => {
   });
 });
 
+describe("teacher wording", () => {
+  it("says which teachers each card funds", () => {
+    const labels = Object.fromEntries(
+      impactLines({ prek_teacher_salary: 2, save_teacher_jobs: 3 }).map((line) => [line.item.id, `${line.total} ${line.label}`]),
+    );
+    expect(labels.prek_teacher_salary).toBe("2 pre-K teachers");
+    expect(labels.save_teacher_jobs).toBe("3 public school teachers");
+  });
+});
+
 describe("impact lines", () => {
   it("multiplies units and pluralizes", () => {
     const lines = impactLines({ school_meals: 90, homelessness_program: 3, medicaid_gap: 2 });

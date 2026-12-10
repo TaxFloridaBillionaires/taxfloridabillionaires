@@ -106,7 +106,7 @@ export interface SpendingItem {
 export const spendingItems: SpendingItem[] = [
   // Education and school staff
   { id: "prek_classroom", name: "Universal Pre-K Classroom", description: "Fund a pre-K classroom for 20 children for one year", costPerUnit: 0.5, unit: "classroom", category: "education", emoji: "🏫", realWorldContext: "New York invested $400M and New Mexico $300M in universal pre-K" },
-  { id: "prek_teacher_salary", name: "Pre-K Teacher Salary", description: "Pay one early childhood educator for a year", costPerUnit: 0.055, unit: "teacher", category: "jobs", emoji: "👩‍🏫" },
+  { id: "prek_teacher_salary", name: "Pre-K Teacher Salary", description: "Pay one early childhood educator for a year", costPerUnit: 0.055, unit: "pre-K teacher", category: "jobs", emoji: "👩‍🏫" },
   { id: "child_care_subsidy", name: "Child Care Subsidies", description: "Subsidize childcare for 100 low-income families for a year", costPerUnit: 1.2, unit: "100 families", category: "education", emoji: "👶" },
   { id: "school_counselor", name: "School Counselors", description: "Hire a school counselor for one year", costPerUnit: 0.075, unit: "counselor", category: "jobs", emoji: "🧠" },
 
@@ -118,7 +118,7 @@ export const spendingItems: SpendingItem[] = [
 
   // Federal cuts support
   { id: "save_healthcare_jobs", name: "Save Healthcare Jobs", description: "Prevent layoffs of healthcare workers (avg $55K salary)", costPerUnit: 0.055, unit: "job saved", category: "jobs", emoji: "👷", realWorldContext: "17,000 healthcare jobs and 16,000 other jobs at risk from Medicaid cuts" },
-  { id: "save_teacher_jobs", name: "Save Public School Teachers", description: "Fund a public school teacher position for one year (~$55K)", costPerUnit: 0.055, unit: "teacher", category: "jobs", emoji: "🧑‍🏫" },
+  { id: "save_teacher_jobs", name: "Save Public School Teachers", description: "Fund a public school teacher position for one year (~$55K)", costPerUnit: 0.055, unit: "public school teacher", category: "jobs", emoji: "🧑‍🏫" },
   { id: "first_responder_retention", name: "First Responder Retention", description: "Keep a firefighter or EMT from leaving due to low pay (~$60K/yr)", costPerUnit: 0.06, unit: "first responder", category: "jobs", emoji: "👮" },
   { id: "park_rangers", name: "State Park Rangers", description: "Fund a state park ranger position for one year (~$45K)", costPerUnit: 0.045, unit: "ranger", category: "jobs", emoji: "🌴" },
   { id: "local_tax_gap", name: "Fill Local Tax Revenue Gap", description: "Replace the $177M in local tax revenue jeopardized by cuts", costPerUnit: 177, unit: "tax revenue gap filled", category: "infrastructure", emoji: "🏛️", realWorldContext: "$177M in FL local tax revenue at risk per Commonwealth Fund study" },
