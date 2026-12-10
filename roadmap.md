@@ -1,3 +1,9 @@
+# Spanish and Haitian Creole
+
+- [x] Whole public site, poster, share message and billionaire list in English, Spanish and Haitian Creole with a switch at the top and in the menu; checked all three on phone, tablet and desktop. 44 tests pass.
+- [ ] Native-speaker review of the Spanish and Creole wording; waits on the user.
+- [ ] Link previews in chat apps and search results stay in English; a per-language preview needs separate page addresses and waits on the user asking for it.
+
 # Seven-ray headline
 
 # Budget/share card layout

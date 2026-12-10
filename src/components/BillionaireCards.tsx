@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 import { billionaires, type Billionaire } from "@/data/gameData";
+import { useLanguage } from "@/i18n";
+import { billionaireText } from "@/i18n/data";
+import { formatBillions } from "@/i18n/lang";
+import { PosterHeading } from "./PosterHeading";
 
 interface BillionaireCardsProps {
   onContinue: () => void;
@@ -23,7 +27,9 @@ const useColumns = () => {
 
 
 const BillionaireCard = ({ b, index }: { b: Billionaire; index: number }) => {
+  const { t, lang } = useLanguage();
   const isLocalBorn = b.movedFrom === "Born in FL (rare!)";
+  const local = billionaireText(b, lang);
 
   return (
     <motion.div
@@ -36,10 +42,10 @@ const BillionaireCard = ({ b, index }: { b: Billionaire; index: number }) => {
     >
       <div className="flex items-start justify-between mb-2 md:mb-3">
         <span className="text-4xl md:text-5xl">{b.emoji}</span>
-        <span className="font-display bg-secondary text-secondary-foreground text-2xl rounded-full px-3 py-0.5">${b.netWorth}B</span>
+        <span className="font-display bg-secondary text-secondary-foreground text-2xl rounded-full px-3 py-0.5 whitespace-nowrap">{formatBillions(b.netWorth, lang, Number.isInteger(b.netWorth) ? 0 : 1)}</span>
       </div>
       <h3 className="font-display text-3xl md:text-3xl text-foreground mb-1">{b.name}</h3>
-      <p className="text-muted-foreground text-base md:text-base mb-2 md:mb-3">{b.source} · {b.industry}</p>
+      <p className="text-muted-foreground text-base md:text-base mb-2 md:mb-3">{local.source} · {local.industry}</p>
       <div className="text-base md:text-base space-y-1 md:space-y-1.5">
         <div className="flex items-center gap-1">
           <span className="text-muted-foreground">📍</span>
@@ -48,23 +54,24 @@ const BillionaireCard = ({ b, index }: { b: Billionaire; index: number }) => {
         {b.movedFrom === "Not reported" ? null : !isLocalBorn ? (
           <div className="flex items-center gap-1">
             <span>✈️</span>
-            <span className="text-muted-foreground">From {b.movedFrom} ({b.movedYear})</span>
+            <span className="text-muted-foreground">{t.cards.from(local.movedFrom, local.movedYear)}</span>
           </div>
         ) : (
           <div className="flex items-center gap-1">
             <span>🌴</span>
-            <span className="text-foreground font-semibold">Actually from Florida!</span>
+            <span className="text-foreground font-semibold">{t.cards.fromFlorida}</span>
           </div>
         )}
       </div>
       <p className="text-muted-foreground text-base md:text-base mt-2 md:mt-3 italic opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity">
-        "{b.whyMoved}"
+        "{local.whyMoved}"
       </p>
     </motion.div>
   );
 };
 
 export const BillionaireCards = ({ onContinue }: BillionaireCardsProps) => {
+  const { t } = useLanguage();
   const cols = useColumns();
   const [rows, setRows] = useState(2);
 
@@ -82,12 +89,7 @@ export const BillionaireCards = ({ onContinue }: BillionaireCardsProps) => {
         viewport={{ once: true }}
         className="text-center mb-12"
       >
-        <h2 className="text-foreground">
-          <span className="block font-poster text-[clamp(3rem,13vw,7rem)]">
-            MEET <span className="font-script text-[0.5em] ml-1">the</span>
-          </span>
-          <span className="block font-display text-[clamp(3rem,13.5vw,7.5rem)] leading-[0.92]">TAX AVOIDERS</span>
-        </h2>
+        <PosterHeading heading={t.cards.heading} className="text-foreground" secondFont="display" />
       </motion.div>
 
 
@@ -104,12 +106,12 @@ export const BillionaireCards = ({ onContinue }: BillionaireCardsProps) => {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => setRows(r => r + 2)}
-            aria-label={`Show ${Math.min(hiddenCount, cols * 2)} more billionaires`}
+            aria-label={t.cards.showMore(Math.min(hiddenCount, cols * 2))}
             className="min-h-[160px] rounded-lg border-2 border-foreground text-foreground hover:bg-secondary hover:text-secondary-foreground transition-colors flex flex-col items-center justify-center gap-2 p-4"
           >
             <span className="font-mono text-4xl leading-none">＋</span>
-            <span className="font-display text-2xl tracking-wider">SEE MORE</span>
-            <span className="text-sm opacity-80">{hiddenCount} more</span>
+            <span className="font-display text-2xl tracking-wider">{t.cards.seeMore}</span>
+            <span className="text-sm opacity-80">{t.cards.more(hiddenCount)}</span>
           </motion.button>
         )}
       </div>
@@ -121,7 +123,7 @@ export const BillionaireCards = ({ onContinue }: BillionaireCardsProps) => {
           onClick={onContinue}
           className="bg-primary text-primary-foreground font-display text-xl sm:text-2xl px-8 sm:px-10 py-4 rounded-full hover:brightness-110 transition-all"
         >
-          NOW LET'S TAX THEM →
+          {t.cards.cta}
         </motion.button>
       </div>
 

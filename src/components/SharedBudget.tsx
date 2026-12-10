@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { budgetType, budgetTypeCopy, formatMoney, totalSpent, type Purchases } from "@/lib/budgetShare";
+import { budgetCopyFor, budgetType, formatMoney, totalSpent, type Purchases } from "@/lib/budgetShare";
+import { useLanguage } from "@/i18n";
 import { trackEvent } from "@/lib/publicSubmit";
 import { PosterCard } from "./PosterCard";
 
@@ -12,6 +13,7 @@ interface SharedBudgetProps {
 
 /** Shown at the top of the page when someone opens a shared budget link. */
 export const SharedBudget = ({ rate, purchases, onMakeOwn, onChangeThis }: SharedBudgetProps) => {
+  const { t, lang } = useLanguage();
   useEffect(() => {
     trackEvent("shared_budget_opened", { tax_rate: rate, spent: totalSpent(purchases) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -25,12 +27,13 @@ export const SharedBudget = ({ rate, purchases, onMakeOwn, onChangeThis }: Share
         </div>
         <div className="text-center md:text-left">
           <span className="inline-block bg-secondary text-secondary-foreground font-display text-lg rounded-full px-4 py-1 mb-4">
-            {budgetTypeCopy[budgetType(purchases)].label}
+            {budgetCopyFor(lang)[budgetType(purchases)].label}
           </span>
-          <h1 className="font-display text-5xl md:text-7xl mb-4">Someone's Florida budget</h1>
+          <h1 className="font-display text-5xl md:text-7xl mb-4">{t.shared.title}</h1>
           <p className="text-muted-foreground text-lg mb-8">
-            A {rate}% yearly tax on Florida's billionaires, with{" "}
-            <span className="text-foreground font-bold">{formatMoney(totalSpent(purchases))}</span> put to work.
+            {t.shared.before(rate)}
+            <span className="text-foreground font-bold">{formatMoney(totalSpent(purchases), lang)}</span>
+            {t.shared.after}
           </p>
           <div className="flex flex-wrap gap-3 justify-center md:justify-start">
             <button
@@ -38,14 +41,14 @@ export const SharedBudget = ({ rate, purchases, onMakeOwn, onChangeThis }: Share
               onClick={onMakeOwn}
               className="rounded-full bg-primary text-primary-foreground font-display text-2xl px-8 h-14 hover:brightness-110 transition-all"
             >
-              Make your own
+              {t.shared.makeOwn}
             </button>
             <button
               type="button"
               onClick={onChangeThis}
               className="rounded-full bg-secondary text-secondary-foreground font-display text-2xl px-8 h-14 hover:opacity-90 transition-opacity"
             >
-              Change this one
+              {t.shared.change}
             </button>
           </div>
         </div>

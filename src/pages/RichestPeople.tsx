@@ -2,6 +2,9 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Head } from "@/components/Head";
 import { billionaires, totalBillionaireWealth } from "@/data/gameData";
+import { useLanguage } from "@/i18n";
+import { billionaireText } from "@/i18n/data";
+import { formatBillions, formatTrillions } from "@/i18n/lang";
 
 interface RichestPeopleProps {
   variant?: "richest" | "top26";
@@ -13,36 +16,36 @@ const HOME_GROWN = ["Born in FL (rare!)", "Florida-based", "Not reported"];
 const transplants = ranked.filter((b) => !HOME_GROWN.includes(b.movedFrom)).length;
 
 const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopleProps) => {
+  const { t, lang } = useLanguage();
+  const r = t.richest;
   const isTop26 = variant === "top26";
+  const worth = (n: number) => formatBillions(n, lang, Number.isInteger(n) ? 0 : 1);
+  const top = billionaireText(ranked[0], lang);
   const canonical = isTop26
     ? "https://taxfloridabillionaires.com/billionaires-list"
     : "https://taxfloridabillionaires.com/richest-person-in-florida";
-  const pageTitle = isTop26
-    ? "Top 26 Wealthiest People in Florida (2026): Billionaires List"
-    : "Richest People in Florida (2026): Billionaires List & Net Worth";
-  const pageDescription = isTop26
-    ? "See the top 26 wealthiest people in Florida ranked by net worth — Florida billionaires, their sources of wealth, and where they live."
-    : "See the richest person in Florida and the full list of Florida billionaires ranked by net worth — plus where each one moved from and the taxes they left behind.";
+  const pageTitle = r.title(isTop26);
+  const pageDescription = r.description(isTop26);
   const ogTitle = pageTitle;
   const ogDescription = pageDescription;
-  const h1Text = isTop26 ? "THE TOP 26 WEALTHIEST PEOPLE IN FLORIDA" : "THE RICHEST PEOPLE IN FLORIDA";
+  const h1Text = r.h1(isTop26);
 
   const FAQ = [
     {
-      q: isTop26 ? "Who is the wealthiest person in Florida?" : "Who is the richest person in Florida?",
-      a: `${ranked[0].name} is the ${isTop26 ? "wealthiest" : "richest"} person in Florida, worth roughly $${ranked[0].netWorth} billion from ${ranked[0].source}. ${ranked[0].name} moved to ${ranked[0].city} from ${ranked[0].movedFrom} in ${ranked[0].movedYear}.`,
+      q: r.q1(isTop26),
+      a: r.a1({ name: ranked[0].name, worth: ranked[0].netWorth, source: top.source, city: ranked[0].city, from: top.movedFrom, year: top.movedYear, top26: isTop26 }),
     },
     {
-      q: "How many billionaires live in Florida?",
-      a: `Forbes counted 138 billionaires living in Florida in October 2026. The ${ranked.length} tracked here hold about $${(totalBillionaireWealth / 1000).toFixed(2)} trillion in combined net worth.`,
+      q: r.q2,
+      a: r.a2(ranked.length, formatTrillions(totalBillionaireWealth, lang, true)),
     },
     {
-      q: "Why do so many billionaires move to Florida?",
-      a: "Florida has no state income tax, no estate tax and no inheritance tax. Of the wealthiest residents tracked here, only one actually built their fortune in the state — the rest relocated from higher-tax states.",
+      q: r.q3,
+      a: r.a3,
     },
     {
-      q: "Where do Florida's billionaires live?",
-      a: "Most cluster in Miami, Miami Beach, Palm Beach and the barrier islands such as Indian Creek and Bal Harbour.",
+      q: r.q4,
+      a: r.a4,
     },
   ];
 
@@ -51,17 +54,16 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
     "@graph": [
       {
         "@type": "ItemList",
-        name: isTop26 ? "Top 26 Wealthiest People in Florida" : "Richest People in Florida",
-        description: isTop26
-          ? "Ranking of Florida's top 26 wealthiest billionaires by net worth."
-          : "Ranking of Florida's wealthiest billionaires by net worth, including where each one moved from.",
+        inLanguage: lang,
+        name: r.listName(isTop26),
+        description: r.listDescription(isTop26),
         itemListOrder: "https://schema.org/ItemListOrderDescending",
         numberOfItems: ranked.length,
         itemListElement: ranked.map((b, i) => ({
           "@type": "ListItem",
           position: i + 1,
           name: b.name,
-          description: `${b.source} · $${b.netWorth}B · ${b.city}, FL`,
+          description: `${billionaireText(b, lang).source} · ${worth(b.netWorth)} · ${b.city}, FL`,
         })),
       },
       {
@@ -83,7 +85,7 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
     return () => {
       el.remove();
     };
-  }, [isTop26]);
+  }, [isTop26, lang]);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -99,30 +101,27 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
       <section className="max-w-5xl mx-auto px-4 pt-16 pb-10">
         <nav className="text-sm text-muted-foreground mb-6">
           <Link to="/" className="hover:text-foreground underline underline-offset-4">
-            Home
+            {r.home}
           </Link>
           <span className="mx-2">/</span>
-          <span>{isTop26 ? "Top 26 wealthiest people in Florida" : "Richest people in Florida"}</span>
+          <span>{r.crumb(isTop26)}</span>
         </nav>
 
         <h1 className="font-display text-5xl md:text-7xl text-foreground mb-4">
           {h1Text}
         </h1>
         <p className="text-lg text-muted-foreground max-w-3xl">
-          Florida's {ranked.length} wealthiest residents control roughly{" "}
-          <strong className="text-foreground">
-            ${(totalBillionaireWealth / 1000).toFixed(2)} trillion
-          </strong>{" "}
-          in net worth. {transplants} of these {ranked.length} billionaires moved here
-          from another state or country — Florida charges no income tax, no estate tax and no inheritance tax.
+          {r.introBefore(ranked.length)}
+          <strong className="text-foreground">{formatTrillions(totalBillionaireWealth, lang, true)}</strong>
+          {r.introAfter(transplants, ranked.length)}
         </p>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
           {[
-            { k: "Billionaires tracked", v: `${ranked.length}` },
-            { k: "Combined wealth", v: `$${(totalBillionaireWealth / 1000).toFixed(2)}T` },
-            { k: "Moved from out of state", v: `${transplants}` },
-            { k: "State income tax", v: "0%" },
+            { k: r.stats.tracked, v: `${ranked.length}` },
+            { k: r.stats.combined, v: formatTrillions(totalBillionaireWealth, lang) },
+            { k: r.stats.moved, v: `${transplants}` },
+            { k: r.stats.incomeTax, v: "0%" },
           ].map((s) => (
             <div key={s.k} className="bg-card border border-border rounded-sm p-4">
               <div className="font-mono text-foreground text-2xl font-bold">{s.v}</div>
@@ -134,12 +133,14 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
 
       <section className="max-w-5xl mx-auto px-4 pb-12">
         <h2 className="font-display text-4xl md:text-5xl mb-6">
-          FLORIDA BILLIONAIRES LIST, RANKED BY NET WORTH
+          {r.listHeading}
         </h2>
 
         {/* Mobile: stacked cards */}
         <ol className="md:hidden space-y-3">
-          {ranked.map((b, i) => (
+          {ranked.map((b, i) => {
+            const local = billionaireText(b, lang);
+            return (
             <li key={b.name} className="border border-border rounded-sm p-4 bg-card/40">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -149,75 +150,78 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
                     {b.name}
                   </div>
                 </div>
-                <div className="font-mono text-foreground text-lg whitespace-nowrap">${b.netWorth}B</div>
+                <div className="font-mono text-foreground text-lg whitespace-nowrap">{worth(b.netWorth)}</div>
               </div>
               {showReasons && (
-                <p className="text-sm text-muted-foreground italic mt-2">{b.whyMoved}</p>
+                <p className="text-sm text-muted-foreground italic mt-2">{local.whyMoved}</p>
               )}
               <dl className={`grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-sm ${showReasons ? "mt-3" : "mt-2"}`}>
-                <dt className="text-muted-foreground">Source</dt>
-                <dd className="break-words">{b.source}</dd>
-                <dt className="text-muted-foreground">City</dt>
+                <dt className="text-muted-foreground">{r.source}</dt>
+                <dd className="break-words">{local.source}</dd>
+                <dt className="text-muted-foreground">{r.city}</dt>
                 <dd>{b.city}</dd>
-                <dt className="text-muted-foreground">Moved from</dt>
+                <dt className="text-muted-foreground">{r.movedFrom}</dt>
                 <dd>
                   {b.movedFrom === "Born in FL (rare!)" ? (
-                    <span className="text-foreground">Born in Florida</span>
+                    <span className="text-foreground">{r.bornInFlorida}</span>
                   ) : (
                     <span className="text-foreground">
-                      {b.movedFrom}
+                      {local.movedFrom}
                       {b.movedYear !== "Unknown" && b.movedYear !== "N/A" ? ` (${b.movedYear})` : ""}
                     </span>
                   )}
                 </dd>
               </dl>
             </li>
-          ))}
+            );
+          })}
         </ol>
 
         <div className="hidden md:block overflow-x-auto border border-border rounded-sm">
           <table className="w-full text-left min-w-[720px]">
 
             <caption className="sr-only">
-              Florida billionaires ranked by net worth, with source of wealth, city and where they
-              moved from.
+              {r.caption}
             </caption>
             <thead className="bg-card">
               <tr className="text-sm text-muted-foreground">
                 <th scope="col" className="p-3">#</th>
-                <th scope="col" className="p-3">Name</th>
-                <th scope="col" className="p-3">Net worth</th>
-                <th scope="col" className="p-3">Source of wealth</th>
-                <th scope="col" className="p-3">Florida city</th>
-                <th scope="col" className="p-3">Moved from</th>
+                <th scope="col" className="p-3">{r.columns.name}</th>
+                <th scope="col" className="p-3">{r.columns.netWorth}</th>
+                <th scope="col" className="p-3">{r.columns.source}</th>
+                <th scope="col" className="p-3">{r.columns.city}</th>
+                <th scope="col" className="p-3">{r.movedFrom}</th>
               </tr>
             </thead>
             <tbody>
-              {ranked.map((b, i) => (
+              {ranked.map((b, i) => {
+                const local = billionaireText(b, lang);
+                return (
                 <tr key={b.name} className="border-t border-border align-top">
                   <td className="p-3 font-mono text-muted-foreground">{i + 1}</td>
                   <td className="p-3">
                     <span className="mr-2" aria-hidden="true">{b.emoji}</span>
                     <span className="font-semibold">{b.name}</span>
                     {showReasons && (
-                      <div className="text-sm text-muted-foreground italic">{b.whyMoved}</div>
+                      <div className="text-sm text-muted-foreground italic">{local.whyMoved}</div>
                     )}
                   </td>
-                  <td className="p-3 font-mono text-foreground whitespace-nowrap">${b.netWorth}B</td>
-                  <td className="p-3 text-sm">{b.source}</td>
+                  <td className="p-3 font-mono text-foreground whitespace-nowrap">{worth(b.netWorth)}</td>
+                  <td className="p-3 text-sm">{local.source}</td>
                   <td className="p-3 text-sm whitespace-nowrap">{b.city}</td>
                   <td className="p-3 text-sm whitespace-nowrap">
                     {b.movedFrom === "Born in FL (rare!)" ? (
-                      <span className="text-foreground">Born in Florida</span>
+                      <span className="text-foreground">{r.bornInFlorida}</span>
                     ) : (
                       <span className="text-foreground">
-                        {b.movedFrom}
+                        {local.movedFrom}
                         {b.movedYear !== "Unknown" && b.movedYear !== "N/A" ? ` (${b.movedYear})` : ""}
                       </span>
                     )}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -225,32 +229,22 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
 
       <section className="max-w-5xl mx-auto px-4 pb-12">
         <h2 className="font-display text-4xl md:text-5xl mb-4">
-          WHY FLORIDA COLLECTS NOTHING FROM THIS WEALTH
+          {r.whyHeading}
         </h2>
         <div className="space-y-4 text-muted-foreground max-w-3xl">
-          <p>
-            Florida has no personal income tax, no estate tax and no inheritance tax. That's the
-            common thread in the relocation stories above: hedge fund and tech fortunes built in
-            California, New York, Illinois and Connecticut, then re-domiciled to Miami and Palm
-            Beach once the tax bill came due.
-          </p>
-          <p>
-            The result is a state that courts billionaires while its public schools rank near the
-            bottom nationally in teacher pay — 47th out of 50 — and districts continue to close
-            schools and cut classroom funding. A small annual levy on the wealth listed here could
-            help reverse that underinvestment.
-          </p>
+          <p>{r.why1}</p>
+          <p>{r.why2}</p>
         </div>
         <Link
           to="/"
           className="inline-block mt-6 bg-primary text-primary-foreground font-display text-2xl px-8 py-3 rounded-sm tracking-wider hover:brightness-110 transition-all"
         >
-          TRY THE TAX SIMULATOR →
+          {r.tryCta}
         </Link>
       </section>
 
       <section className="max-w-5xl mx-auto px-4 pb-20">
-        <h2 className="font-display text-4xl md:text-5xl mb-6">FREQUENTLY ASKED QUESTIONS</h2>
+        <h2 className="font-display text-4xl md:text-5xl mb-6">{r.faqHeading}</h2>
         <dl className="space-y-6 max-w-3xl">
           {FAQ.map((f) => (
             <div key={f.q}>
@@ -260,8 +254,7 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
           ))}
         </dl>
         <p className="text-sm text-muted-foreground mt-10">
-          Net worth figures are approximate and compiled from public billionaire trackers; they
-          fluctuate with markets.
+          {r.footnote}
         </p>
       </section>
     </main>

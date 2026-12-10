@@ -1,13 +1,16 @@
 import { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { trackEvent } from "@/lib/publicSubmit";
+import { useLanguage } from "@/i18n";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
+// "title" is the English name kept for tracking; the menu shows the translated label.
 const navItems = [
-  { title: "Home", url: "/", exact: true },
-  { title: "Richest People in Florida", url: "/richest-person-in-florida" },
-];
+  { key: "home", title: "Home", url: "/", exact: true },
+  { key: "richest", title: "Richest People in Florida", url: "/richest-person-in-florida" },
+] as const;
 
 interface NavPanelProps {
   isOpen: boolean;
@@ -15,7 +18,7 @@ interface NavPanelProps {
 }
 
 const PanelContent = ({ onClose }: { onClose: () => void }) => {
-  const { pathname } = useLocation();
+  const { t } = useLanguage();
 
   const handleClick = (title: string, url: string) => {
     trackEvent("nav_panel_click", { title, url });
@@ -26,12 +29,12 @@ const PanelContent = ({ onClose }: { onClose: () => void }) => {
     <div className="flex flex-col h-full px-6 py-8 sm:py-10">
       <div className="flex items-center justify-between mb-10">
         <span className="font-display text-2xl sm:text-3xl text-primary-foreground tracking-wide">
-          MENU
+          {t.nav.menu}
         </span>
         <button
           onClick={onClose}
           className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
-          aria-label="Close navigation panel"
+          aria-label={t.nav.close}
         >
           <X className="w-7 h-7" />
         </button>
@@ -40,7 +43,6 @@ const PanelContent = ({ onClose }: { onClose: () => void }) => {
       <nav className="flex-1">
         <ul className="space-y-2">
           {navItems.map((item) => {
-            const active = item.exact ? pathname === item.url : pathname.startsWith(item.url);
             return (
               <li key={item.url}>
                 <NavLink
@@ -53,9 +55,9 @@ const PanelContent = ({ onClose }: { onClose: () => void }) => {
                         : "text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10"
                     }`
                   }
-                  end={item.exact}
+                  end={"exact" in item}
                 >
-                  {item.title}
+                  {t.nav[item.key]}
                 </NavLink>
               </li>
             );
@@ -63,6 +65,10 @@ const PanelContent = ({ onClose }: { onClose: () => void }) => {
         </ul>
       </nav>
 
+      <div>
+        <p className="font-display text-lg text-primary-foreground/80 mb-2">{t.nav.language}</p>
+        <LanguageSwitcher tone="onRed" />
+      </div>
     </div>
   );
 };
@@ -117,6 +123,7 @@ interface NavTriggerProps {
 }
 
 export const NavTrigger = ({ onOpen }: NavTriggerProps) => {
+  const { t } = useLanguage();
   const handleClick = () => {
     trackEvent("nav_panel_open");
     onOpen();
@@ -126,7 +133,7 @@ export const NavTrigger = ({ onOpen }: NavTriggerProps) => {
     <button
       type="button"
       onClick={handleClick}
-      aria-label="Open navigation menu"
+      aria-label={t.nav.open}
       className="fixed bottom-4 right-4 z-40 bg-primary text-primary-foreground w-12 h-12 rounded-sm flex items-center justify-center shadow-lg hover:brightness-110 transition-all"
     >
       <Menu className="w-6 h-6" />

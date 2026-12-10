@@ -10,6 +10,7 @@ import { totalBillionaireWealth } from "@/data/gameData";
 import { decodeBudget, decodeSavedBudget, shortCodeFrom, type Purchases } from "@/lib/budgetShare";
 import { loadSavedBudget } from "@/lib/savedBudgets";
 import { trackEvent } from "@/lib/publicSubmit";
+import { useLanguage } from "@/i18n";
 
 const useScrollTracker = (ref: React.RefObject<HTMLDivElement | null>, eventName: string) => {
   const tracked = useRef(false);
@@ -31,6 +32,7 @@ const useScrollTracker = (ref: React.RefObject<HTMLDivElement | null>, eventName
 };
 
 const Index = () => {
+  const { t } = useLanguage();
   const [taxRate, setTaxRate] = useState<number | null>(null);
   // A budget opened from a shared link: short (?s=code) or long (?rate=...&b=...)
   const [params, setParams] = useSearchParams();
@@ -66,11 +68,11 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Head
-        title="Tax Florida Billionaires — Interactive Wealth Tax Simulator"
-        description="Discover how taxing Florida's billionaires could fund schools, healthcare, and housing. Try our interactive tax simulator and spending game."
+        title={t.meta.homeTitle}
+        description={t.meta.homeDescription}
         canonical="https://taxfloridabillionaires.com/"
-        ogTitle="Tax Florida Billionaires — Interactive Wealth Tax Simulator"
-        ogDescription="Set a wealth tax rate on Florida's billionaires, see exactly how much revenue it raises, then spend it on early childhood education, healthcare, housing and hurricane resilience."
+        ogTitle={t.meta.homeTitle}
+        ogDescription={t.meta.homeOgDescription}
       />
       <div>
         {shared && (
@@ -114,15 +116,15 @@ const Index = () => {
       {/* Footer */}
       <footer className="py-12 px-4 border-t border-border text-center">
         <p className="text-muted-foreground text-xs max-w-lg mx-auto">
-          <strong className="text-foreground">For entertainment and educational purposes only.</strong> Data sourced from{" "}
+          <strong className="text-foreground">{t.footer.disclaimer}</strong> {t.footer.sourcedFrom}{" "}
           <a href="https://billionairereporter.com/list-floridas-billionaires/" className="text-foreground underline" target="_blank" rel="noopener">Billionaire Reporter</a>,{" "}
           <a href="https://stacker.com/stories/florida/richest-billionaires-florida" className="text-foreground underline" target="_blank" rel="noopener">Stacker/Forbes</a>,{" "}
           <a href="https://www.wusf.org/health-news-florida/2025-04-08/medicaid-cuts-could-put-3-billion-hole-florida-economy-study" className="text-foreground underline" target="_blank" rel="noopener">WUSF/Commonwealth Fund</a>,{" "}
-          <a href="https://www.palmbeachpost.com/" className="text-foreground underline" target="_blank" rel="noopener">Palm Beach Post</a>, and{" "}
+          <a href="https://www.palmbeachpost.com/" className="text-foreground underline" target="_blank" rel="noopener">Palm Beach Post</a> {t.footer.and}{" "}
           <a href="https://www.realtor.com/news/trends/larry-ellison-hawaii-manalapan-fl-estate-donald-trump/" className="text-foreground underline" target="_blank" rel="noopener">Realtor.com</a>.
-          Net worth figures from Forbes as of January 2026.
+          {t.footer.forbes}
         </p>
-        <p className="text-muted-foreground/50 text-xs mt-3">Made with ❤️ by a Floridian.</p>
+        <p className="text-muted-foreground/50 text-xs mt-3">{t.footer.madeBy}</p>
         <a
           href="https://instagram.com/taxfloridabillionaires"
           target="_blank"

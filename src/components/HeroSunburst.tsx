@@ -12,7 +12,7 @@ const rays = Array.from({ length: 7 }, (_, i) => {
 
 const sun = "M -100 0 C -108 -56 -55 -105 0 -100 C 59 -106 108 -51 100 0 Z";
 
-export function HeroSunburst({ progress }: { progress: MotionValue<number> }) {
+export function HeroSunburst({ progress, left }: { progress: MotionValue<number>; left?: string }) {
   const reducedMotion = useReducedMotion();
   const id = useId().replace(/:/g, "");
   // Move only the light band: the seven cutouts never transform.
@@ -21,7 +21,7 @@ export function HeroSunburst({ progress }: { progress: MotionValue<number> }) {
   const shineOpacity = useTransform(progress, [0, 0.005], [0, 1]);
 
   return (
-    <span className="hero-sun-anchor" aria-hidden="true" data-testid="hero-sunburst">
+    <span className="hero-sun-anchor" style={left ? { left } : undefined} aria-hidden="true" data-testid="hero-sunburst">
       <motion.svg
         viewBox="-100 -100 200 100"
         className="hero-sun-art"

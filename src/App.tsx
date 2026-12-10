@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { NavPanel, NavTrigger } from "@/components/NavPanel";
 import { trackPageView } from "@/lib/analytics";
+import { LanguageProvider } from "@/i18n";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import Index from "./pages/Index";
 import Admin from "./pages/Admin";
 import RichestPeople from "./pages/RichestPeople";
@@ -29,10 +31,12 @@ const App = () => {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <LanguageProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <LanguageSwitcher className="absolute top-2 right-2 z-30" />
           <NavTrigger onOpen={() => setNavOpen(true)} />
           <NavPanel isOpen={navOpen} onClose={() => setNavOpen(false)} />
 
@@ -51,6 +55,7 @@ const App = () => {
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 };

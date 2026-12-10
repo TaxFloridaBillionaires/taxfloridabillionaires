@@ -3,19 +3,18 @@ import { motion } from "framer-motion";
 import { totalBillionaireWealth } from "@/data/gameData";
 import { AnimatedCounter } from "./AnimatedCounter";
 import { trackEvent } from "@/lib/publicSubmit";
+import { useLanguage } from "@/i18n";
+import { formatBillions } from "@/i18n/lang";
+import { PosterHeading } from "./PosterHeading";
 
 interface TaxSliderProps {
   onSetRate: (rate: number) => void;
 }
 
-const presets = [
-  { rate: 1, label: "Modest 1%" },
-  { rate: 2, label: "Warren Buffett's suggestion: 2%" },
-  { rate: 5, label: "Bold 5%" },
-  { rate: 10, label: "Ambitious 10%" },
-];
+const presetRates = [1, 2, 5, 10];
 
 export const TaxSlider = ({ onSetRate }: TaxSliderProps) => {
+  const { t, lang } = useLanguage();
   const [rate, setRate] = useState(2);
   const revenue = (totalBillionaireWealth * rate) / 100; // in billions
   const revenueMillions = revenue * 1000; // in millions
@@ -28,21 +27,16 @@ export const TaxSlider = ({ onSetRate }: TaxSliderProps) => {
         viewport={{ once: true }}
         className="text-center"
       >
-        <h2 className="font-poster text-[clamp(3rem,13vw,7rem)] text-foreground mb-6">
-          <span className="block">
-            SET <span className="font-script text-[0.5em] ml-1">the</span>
-          </span>
-          <span className="block">TAX RATE</span>
-        </h2>
+        <PosterHeading heading={t.tax.heading} className="text-foreground mb-6" />
         <p className="text-muted-foreground text-lg mb-10 max-w-xl mx-auto">
-          If Florida imposed a modest annual wealth tax on its billionaires, how much potential revenue would it generate?
+          {t.tax.intro}
         </p>
 
         {/* Rate display */}
         <div className="font-poster text-7xl sm:text-8xl md:text-9xl text-foreground mb-3">
           {rate}%
         </div>
-        <p className="text-muted-foreground text-lg mb-6">annual wealth tax</p>
+        <p className="text-muted-foreground text-lg mb-6">{t.tax.annual}</p>
 
         {/* Slider */}
         <div className="mb-8">
@@ -52,7 +46,7 @@ export const TaxSlider = ({ onSetRate }: TaxSliderProps) => {
           </div>
           <input
             type="range"
-            aria-label="Annual wealth tax rate"
+            aria-label={t.tax.sliderLabel}
             min={0.5}
             max={15}
             step={0.5}
@@ -67,25 +61,25 @@ export const TaxSlider = ({ onSetRate }: TaxSliderProps) => {
 
         {/* Revenue */}
         <div className="bg-primary text-primary-foreground rounded-lg p-8 mb-8">
-          <p className="font-display text-lg sm:text-xl mb-2">Potential Annual Revenue Generated</p>
+          <p className="font-display text-lg sm:text-xl mb-2">{t.tax.revenue}</p>
           <div className="font-poster text-6xl md:text-7xl">
-            ${revenue.toFixed(1)}B
+            {formatBillions(revenue, lang)}
           </div>
         </div>
 
         {/* Presets */}
         <div className="flex flex-wrap justify-center gap-3 mb-10">
-          {presets.map(p => (
+          {presetRates.map((presetRate, i) => (
             <button
-              key={p.rate}
-              onClick={() => setRate(p.rate)}
+              key={presetRate}
+              onClick={() => setRate(presetRate)}
               className={`px-4 py-2 rounded-full border-2 border-foreground text-sm font-semibold transition-colors ${
-                rate === p.rate
+                rate === presetRate
                   ? "bg-secondary text-secondary-foreground"
                   : "text-foreground hover:bg-muted"
               }`}
             >
-              {p.label}
+              {t.tax.presets[i]}
             </button>
           ))}
         </div>
@@ -102,7 +96,7 @@ export const TaxSlider = ({ onSetRate }: TaxSliderProps) => {
           }}
           className="bg-secondary text-secondary-foreground font-display text-2xl px-10 py-4 rounded-full hover:opacity-90 transition-all"
         >
-          SPEND ${revenue.toFixed(1)}B →
+          {t.tax.spend(formatBillions(revenue, lang))}
         </motion.button>
       </motion.div>
     </section>

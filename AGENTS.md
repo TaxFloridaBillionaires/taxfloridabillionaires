@@ -19,3 +19,8 @@
 - Share-link format, budget type, starter budgets and impact totals live in `src/lib/budgetShare.ts` with tests; the poster, share text and shared-link view all read from it so they cannot disagree.
 - `PosterCard` sizes everything in container-width units from a 360px base so the same markup renders on screen and exports as a 1080x1920 image.
 - Short share links (`?s=code`) save the budget through the `public-submit` function into `saved_budgets`, which has no direct client access; `src/lib/savedBudgets.ts` falls back to the long link when saving fails, and long links must keep opening, so sharing never depends on the backend being up.
+- Public wording lives in `src/i18n`: `en.ts` defines the shape and `es.ts`/`ht.ts` are typed against it, so a missing translation fails the typecheck; components read it through `useLanguage()` and never hard-code visible text.
+- Translations of spending items, budget types and billionaire details live in `src/i18n/data.ts`, keyed by item id or by the English wording in `gameData.ts`; `src/i18n/i18n.test.ts` fails when an entry is missing, so data edits cannot silently fall back to English.
+- Dollar amounts go through `formatMoney`, `formatBillions` or `formatTrillions` with the language, because the abbreviations differ per language; do not build "$…B" strings in components.
+- The language comes from `pickLang` (link, then saved choice, then device) and shared links carry it through `withLang`; English links stay unchanged so older links and saved budgets keep working.
+- Headline lines and sizes are per-language data (`hero.lines`, `Heading`, `poster`), since word lengths differ; adjust sizes there rather than in the components.

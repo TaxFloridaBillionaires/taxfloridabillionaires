@@ -5,7 +5,7 @@ import { Share2 } from "lucide-react";
 import { spendingItems, categoryLabels, totalBillionaireWealth, type SpendingItem } from "@/data/gameData";
 import {
   budgetMillionsFor,
-  budgetTypeCopy,
+  budgetCopyFor,
   buildStarter,
   formatMoney,
   matchingStarter,
@@ -20,6 +20,9 @@ import { PosterCard } from "./PosterCard";
 import { ShareActions } from "./ShareActions";
 import { CommunityInput } from "./CommunityInput";
 import { spendingBulkStep } from "@/lib/spendingSteps";
+import { useLanguage } from "@/i18n";
+import { categoryCopy, itemText } from "@/i18n/data";
+import { PosterHeading } from "./PosterHeading";
 
 interface SpendingGameProps {
   taxRate: number;
@@ -27,6 +30,7 @@ interface SpendingGameProps {
 }
 
 export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) => {
+  const { t, lang } = useLanguage();
   const totalBudgetMillions = budgetMillionsFor(taxRate, totalBillionaireWealth);
   const [purchases, setPurchases] = useState<Purchases>(initialPurchases ?? {});
   const [shareOpen, setShareOpen] = useState(false);
@@ -104,7 +108,7 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center gap-3 mb-2">
           <span className="font-mono text-sm sm:text-base text-muted-foreground">
-            SPENT: <span className="text-foreground font-bold">{formatMoney(spent)}</span>
+            {t.spend.spent} <span className="text-foreground font-bold whitespace-nowrap">{formatMoney(spent, lang)}</span>
           </span>
           {spent > 0 && (
             <button
@@ -113,11 +117,11 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
               className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground font-display text-base px-4 h-9 hover:opacity-90 transition-opacity"
             >
               <Share2 className="w-4 h-4" />
-              Share my budget
+              {t.spend.shareMineShort}
             </button>
           )}
           <span className="font-mono text-sm sm:text-base text-muted-foreground text-right">
-            LEFT: <span className="text-foreground font-bold">{formatMoney(remaining)}</span>
+            {t.spend.left} <span className="text-foreground font-bold whitespace-nowrap">{formatMoney(remaining, lang)}</span>
           </span>
         </div>
         <div className="h-4 bg-muted rounded-full overflow-hidden">
@@ -128,7 +132,7 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
           />
         </div>
         <div className="text-center mt-1">
-          <span className="font-mono text-sm text-muted-foreground">{percentSpent.toFixed(1)}% allocated</span>
+          <span className="font-mono text-sm text-muted-foreground">{t.spend.allocated(percentSpent.toFixed(1))}</span>
         </div>
       </div>
     </div>
@@ -142,15 +146,11 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
       )}
       <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
         <div className="text-center mb-8">
-          <h2 className="font-poster text-[clamp(3rem,13vw,7rem)] mb-6">
-            <span className="block">
-              SPEND <span className="font-script text-[0.5em] ml-1">the</span>
-            </span>
-            <span className="block">MONEY</span>
-          </h2>
+          <PosterHeading heading={t.spend.heading} className="mb-6" />
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            You have <span className="text-foreground font-bold">{formatMoney(totalBudgetMillions)}</span> from a {taxRate}% wealth tax.
-            How would you invest it in Florida?
+            {t.spend.introBefore}
+            <span className="text-foreground font-bold">{formatMoney(totalBudgetMillions, lang)}</span>
+            {t.spend.introAfter(taxRate)} {t.spend.introQuestion}
           </p>
         </div>
 
@@ -166,7 +166,7 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
                 pickedStarter === starter.id ? "bg-secondary text-secondary-foreground" : ""
               }`}
             >
-              {budgetTypeCopy[starter.id].label}
+              {budgetCopyFor(lang)[starter.id].label}
             </button>
           ))}
           {spent > 0 && (
@@ -175,7 +175,7 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
               onClick={() => setPurchases({})}
               className="rounded-full px-4 h-10 font-display text-base text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
             >
-              Start over
+              {t.spend.startOver}
             </button>
           )}
         </div>
@@ -186,12 +186,12 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
         {/* Shopping items by category */}
         {categories.map(cat => {
           const items = spendingItems.filter(i => i.category === cat);
-          const catInfo = categoryLabels[cat];
+          const catLabel = lang === "en" ? categoryLabels[cat].label : categoryCopy[lang][cat];
           return (
             <div key={cat} className="mb-10">
               <h3 className="font-display text-3xl md:text-4xl text-foreground mb-4 flex items-center gap-3">
                 <span className="w-3 h-3 bg-primary" />
-                {catInfo.label}
+                {catLabel}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {items.map(item => {
@@ -200,6 +200,7 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
                   const canAfford = remaining >= item.costPerUnit;
 
                   const bigStep = spendingBulkStep(item.costPerUnit, totalBudgetMillions);
+                  const local = itemText(item, lang);
 
                   return (
                     <div
@@ -210,14 +211,14 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
                             <span className="text-4xl md:text-4xl">{item.emoji}</span>
-                            <h4 className="text-foreground text-3xl md:text-2xl">{item.name}</h4>
+                            <h4 className="text-foreground text-3xl md:text-2xl">{local.name}</h4>
                           </div>
-                          <p className="text-muted-foreground text-lg md:text-base mt-2">{item.description}</p>
+                          <p className="text-muted-foreground text-lg md:text-base mt-2">{local.description}</p>
                           <p className="font-mono text-lg md:text-base text-foreground font-bold mt-1">
-                            {formatMoney(item.costPerUnit)} per {item.unit}
+                            {t.spend.per(formatMoney(item.costPerUnit, lang), local.unit)}
                           </p>
-                          {item.realWorldContext && (
-                            <p className="text-muted-foreground text-lg md:text-base mt-1 italic">📌 {item.realWorldContext}</p>
+                          {local.context && (
+                            <p className="text-muted-foreground text-lg md:text-base mt-1 italic">📌 {local.context}</p>
                           )}
                         </div>
                       </div>
@@ -226,14 +227,14 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
                           <button
                             onClick={() => removeItem(item, 1)}
                             disabled={qty === 0}
-                            aria-label={`Decrease ${item.name} quantity by 1`}
+                            aria-label={t.spend.decrease(local.name, 1)}
                             className={`${stepButton} w-11 md:w-9 border-2 border-foreground text-foreground hover:bg-muted`}
                           >−</button>
                           {bigStep > 1 && (
                             <button
                               onClick={() => removeItem(item, bigStep)}
                               disabled={qty < bigStep}
-                              aria-label={`Decrease ${item.name} quantity by ${bigStep}`}
+                              aria-label={t.spend.decrease(local.name, bigStep)}
                               className={`${stepButton} px-3 text-sm md:text-xs border-2 border-foreground text-foreground hover:bg-muted`}
                             >−{bigStep}</button>
                           )}
@@ -244,19 +245,19 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
                             <button
                               onClick={() => addItem(item, bigStep)}
                               disabled={!canAfford}
-                              aria-label={`Increase ${item.name} quantity by ${bigStep}`}
+                              aria-label={t.spend.increase(local.name, bigStep)}
                               className={`${stepButton} px-3 text-sm md:text-xs bg-secondary text-secondary-foreground hover:opacity-90`}
                             >+{bigStep}</button>
                           )}
                           <button
                             onClick={() => addItem(item, 1)}
                             disabled={!canAfford}
-                            aria-label={`Increase ${item.name} quantity by 1`}
+                            aria-label={t.spend.increase(local.name, 1)}
                             className={`${stepButton} w-11 md:w-9 bg-primary text-primary-foreground hover:opacity-90`}
                           >+</button>
                         </div>
                         {qty > 0 && (
-                          <span className="font-mono text-xl md:text-lg text-foreground font-bold">{formatMoney(totalCost)}</span>
+                          <span className="font-mono text-xl md:text-lg text-foreground font-bold whitespace-nowrap">{formatMoney(totalCost, lang)}</span>
                         )}
                       </div>
                     </div>
@@ -283,8 +284,8 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
 
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
         <DialogContent className="max-w-sm max-h-[92vh] overflow-y-auto rounded-lg border-2 border-foreground">
-          <DialogTitle className="font-display text-3xl">Share my budget</DialogTitle>
-          <DialogDescription className="sr-only">Share, copy a link to, or save an image of your budget.</DialogDescription>
+          <DialogTitle className="font-display text-3xl">{t.spend.shareMine}</DialogTitle>
+          <DialogDescription className="sr-only">{t.spend.shareHelp}</DialogDescription>
           <div className="w-full max-w-[270px] mx-auto rounded-lg overflow-hidden border-2 border-foreground">
             <PosterCard ref={sharePosterRef} purchases={purchases} taxRate={taxRate} />
           </div>

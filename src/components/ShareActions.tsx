@@ -5,6 +5,8 @@ import { shareText, shareUrl, totalSpent, type Purchases } from "@/lib/budgetSha
 import { trackEvent } from "@/lib/publicSubmit";
 import { trackGoogleEvent } from "@/lib/analytics";
 import { shortUrlFor } from "@/lib/savedBudgets";
+import { useLanguage } from "@/i18n";
+import { withLang } from "@/i18n/lang";
 
 interface ShareActionsProps {
   posterRef: RefObject<HTMLDivElement>;
@@ -30,8 +32,9 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
   const [activeAction, setActiveAction] = useState<"share" | "save" | null>(null);
   const busy = activeAction !== null;
 
-  const text = shareText(taxRate, purchases);
-  const longUrl = shareUrl(taxRate, purchases);
+  const { t, lang } = useLanguage();
+  const text = shareText(taxRate, purchases, lang);
+  const longUrl = withLang(shareUrl(taxRate, purchases), lang);
   const eventProps = { tax_rate: taxRate, spent: totalSpent(purchases) };
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
@@ -39,7 +42,7 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
     trackGoogleEvent("copy_link_clicked", eventProps);
     trackEvent("tell_a_friend_clicked", eventProps);
     // The short link is saved while the copy is already under way, so Safari still allows it.
-    const url = shortUrlFor(taxRate, purchases);
+    const url = shortUrlFor(taxRate, purchases).then((u) => withLang(u, lang));
     const body = url.then((u) => `${text}\n${u}`);
     const done = () => {
       setCopied(true);
@@ -58,7 +61,7 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
         await navigator.clipboard.writeText(await body);
         done();
       } catch {
-        window.prompt("Copy this link", await url);
+        window.prompt(t.share.copyPrompt, await url);
       }
     }
   };
@@ -95,7 +98,7 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
         posterRef.current ? renderPoster(posterRef.current).catch(() => null) : null,
         shortUrlFor(taxRate, purchases),
       ]);
-      url = short;
+      url = withLang(short, lang);
       const file = blob ? new File([blob], FILE_NAME, { type: "image/png" }) : null;
       if (file && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text: `${text}\n${url}` });
@@ -121,7 +124,7 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
       {canNativeShare && (
         <button type="button" onClick={share} disabled={busy} aria-busy={activeAction === "share"} className={`${pill} bg-primary text-primary-foreground`}>
           <Share2 className="w-5 h-5" />
-          {activeAction === "share" ? "Sharing…" : "Share"}
+          {activeAction === "share" ? t.share.sharing : t.share.share}
         </button>
       )}
       <button
@@ -130,11 +133,11 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
         className={`${pill} ${canNativeShare ? "bg-secondary text-secondary-foreground" : "bg-primary text-primary-foreground"}`}
       >
         {copied ? <Check className="w-5 h-5" /> : <LinkIcon className="w-5 h-5" />}
-        {copied ? "Copied" : "Copy link"}
+        {copied ? t.share.copied : t.share.copy}
       </button>
       <button type="button" onClick={saveImage} disabled={busy} aria-busy={activeAction === "save"} className={`${pill} bg-secondary text-secondary-foreground`}>
         <Download className="w-5 h-5" />
-        {activeAction === "save" ? "Saving…" : "Save image"}
+        {activeAction === "save" ? t.share.saving : t.share.save}
       </button>
     </div>
   );

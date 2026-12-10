@@ -1,4 +1,9 @@
 import { spendingItems, type SpendingItem } from "@/data/gameData";
+import { budgetCopy, itemCopy } from "@/i18n/data";
+import { en } from "@/i18n/en";
+import { es } from "@/i18n/es";
+import { ht } from "@/i18n/ht";
+import { MONEY, type Lang } from "@/i18n/lang";
 
 export type Purchases = Record<string, number>;
 export type Category = SpendingItem["category"];
@@ -20,12 +25,13 @@ export const totalSpent = (purchases: Purchases): number =>
     return sum + (item ? item.costPerUnit * qty : 0);
   }, 0);
 
-export const formatMoney = (millions: number): string => {
-  if (millions >= 1000) return `$${(millions / 1000).toFixed(1)}B`;
-  if (millions >= 100) return `$${millions.toFixed(0)}M`;
-  if (millions >= 1) return `$${millions.toFixed(1)}M`;
-  if (millions >= 0.1) return `$${(millions * 1000).toFixed(0)}K`;
-  return `$${(millions * 1000).toFixed(1)}K`;
+export const formatMoney = (millions: number, lang: Lang = "en"): string => {
+  const { b, m, k } = MONEY[lang];
+  if (millions >= 1000) return `$${(millions / 1000).toFixed(1)}${b}`;
+  if (millions >= 100) return `$${millions.toFixed(0)}${m}`;
+  if (millions >= 1) return `$${millions.toFixed(1)}${m}`;
+  if (millions >= 0.1) return `$${(millions * 1000).toFixed(0)}${k}`;
+  return `$${(millions * 1000).toFixed(1)}${k}`;
 };
 
 /**
@@ -60,6 +66,9 @@ export const budgetTypeCopy: Record<
   housing: { label: "Housing first", posterLines: ["HOUSE OUR", "NEIGHBORS"], goesTo: "housing" },
   mixed: { label: "A bit of everything", posterLines: ["FUND", "ALL OF IT"], goesTo: "schools, health care, housing and more" },
 };
+
+/** Budget names, poster lines and share wording in the visitor's language. */
+export const budgetCopyFor = (lang: Lang) => (lang === "en" ? budgetTypeCopy : budgetCopy[lang]);
 
 /** "prek_classroom-5.school_meals-10": only letters, digits, "_", "-" and "." so links stay clean. */
 export const encodePurchases = (purchases: Purchases): string =>
@@ -99,10 +108,14 @@ export const savedBudgetFor = (rate: number, purchases: Purchases): SavedBudget 
 export const decodeSavedBudget = (saved: SavedBudget, wealthBillions: number) =>
   decodeBudget(new URLSearchParams({ rate: String(saved.rate), b: saved.items }), wealthBillions);
 
-export const shareText = (rate: number, purchases: Purchases): string =>
-  `I'd tax Florida's billionaires ${rate}% a year and put ${formatMoney(totalSpent(purchases))} into ${
-    budgetTypeCopy[budgetType(purchases)].goesTo
-  }. What would you fund?`;
+const shareWording = { en, es, ht };
+
+export const shareText = (rate: number, purchases: Purchases, lang: Lang = "en"): string =>
+  shareWording[lang].share.text(
+    rate,
+    formatMoney(totalSpent(purchases), lang),
+    budgetCopyFor(lang)[budgetType(purchases)].goesTo,
+  );
 
 /**
  * Reads a shared budget from a link. Returns null unless the rate is one the
@@ -195,16 +208,20 @@ export interface ImpactLine {
   cost: number;
   total: number;
   label: string;
+  /** The item's name in the visitor's language. */
+  name: string;
 }
 
 /** What each purchase adds up to ("2 x 100 families" -> 200 families), biggest spend first. */
-export const impactLines = (purchases: Purchases): ImpactLine[] =>
+export const impactLines = (purchases: Purchases, lang: Lang = "en"): ImpactLine[] =>
   Object.entries(purchases)
     .flatMap(([id, qty]) => {
       const item = itemById.get(id);
       if (!item || qty <= 0) return [];
       const { multiplier, label } = parseUnit(item.unit);
       const total = qty * multiplier;
-      return [{ item, qty, cost: item.costPerUnit * qty, total, label: pluralize(label, total) }];
+      const copy = lang === "en" ? undefined : itemCopy[lang][id];
+      if (copy) return [{ item, qty, cost: item.costPerUnit * qty, total, label: total === 1 ? copy.one : copy.many, name: copy.name }];
+      return [{ item, qty, cost: item.costPerUnit * qty, total, label: pluralize(label, total), name: item.name }];
     })
     .sort((a, b) => b.cost - a.cost);
