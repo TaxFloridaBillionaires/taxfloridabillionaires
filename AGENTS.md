@@ -1,6 +1,6 @@
 # Architecture rules
 
-- `HeroSunburst` draws exactly seven SVG wedges and uses the hero's Framer Motion scroll value for CSS perspective and a light sweep; reduced-motion visitors get a static sun, avoiding a WebGL dependency for this decorative effect.
+- `HeroSunburst` draws seven curved SVG cutouts and uses the hero's Framer Motion scroll value for individual fan rotation, CSS perspective and a matching light sweep; reduced-motion visitors get a static sun, avoiding a WebGL dependency for this decorative effect.
 
 - Spending bulk controls use `src/lib/spendingSteps.ts` to offer 100, 10 or single units based on the full selected budget, so every card follows the same rule.
 
