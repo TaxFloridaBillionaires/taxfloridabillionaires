@@ -1,5 +1,7 @@
 # Architecture rules
 
+- ImpactCard renders all funded items in one grid, with category labels inside tiles, so category changes never leave empty grid cells.
+
 - ShareActions tracks the active share/save action separately from the mutual exclusion lock, so only the clicked button shows progress in both results and the share dialog.
 
 - `HeroSunburst` draws seven curved SVG cutouts and keeps all ray geometry stationary and uses the hero's Framer Motion scroll value only for a bold downward gradient shine; reduced-motion visitors get a static sun, avoiding a WebGL dependency for this decorative effect.

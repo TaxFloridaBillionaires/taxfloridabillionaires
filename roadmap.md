@@ -2,7 +2,7 @@
 
 # Budget/share card layout
 
-- [ ] Correct budget/share cards stepping down instead of wrapping into rows. Results and share window inspected; awaiting which tiles, buttons or poster items are affected.
+- [x] Funded-item tiles fill continuous rows across categories; verified mixed, school and job budgets plus shared-budget edits on desktop, tablet and phone. Share window and poster remain unchanged.
 
 - [x] Keep the sun fixed with a bold downward shine; checked desktop, tablet, phone and reduced motion. All 26 tests pass.
 

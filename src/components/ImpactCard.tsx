@@ -12,14 +12,9 @@ interface ImpactCardProps {
   totalBudget: number;
 }
 
-const categories = ["education", "healthcare", "jobs", "infrastructure", "housing"] as const;
-
 export const ImpactCard = ({ purchases, taxRate, spent, totalBudget }: ImpactCardProps) => {
   const posterRef = useRef<HTMLDivElement>(null);
   const lines = impactLines(purchases);
-  const grouped = categories
-    .map((cat) => ({ cat, label: categoryLabels[cat].label, items: lines.filter((l) => l.item.category === cat) }))
-    .filter((g) => g.items.length > 0);
   const percentUsed = ((spent / totalBudget) * 100).toFixed(0);
 
   return (
@@ -52,20 +47,16 @@ export const ImpactCard = ({ purchases, taxRate, spent, totalBudget }: ImpactCar
 
           <ShareActions posterRef={posterRef} purchases={purchases} taxRate={taxRate} />
 
-          {grouped.map(({ cat, label, items }) => (
-            <div key={cat}>
-              <p className="text-muted-foreground text-xs uppercase tracking-widest mb-2 font-semibold">{label}</p>
-              <div className="grid grid-cols-2 gap-3">
-                {items.map(({ item, total, label: unitLabel }) => (
-                  <div key={item.id} className="flex flex-col items-center text-center bg-card border border-border rounded-lg px-3 py-3 gap-1">
-                    <span className="text-2xl">{item.emoji}</span>
-                    <p className="font-mono text-lg font-bold">{total.toLocaleString()}</p>
-                    <p className="text-muted-foreground text-sm leading-tight">{unitLabel}</p>
-                  </div>
-                ))}
+          <div className="grid grid-cols-2 gap-3" data-testid="funded-items">
+            {lines.map(({ item, total, label: unitLabel }) => (
+              <div key={item.id} className="min-w-0 flex flex-col items-center text-center bg-card border border-border rounded-lg px-3 py-3 gap-1">
+                <p className="text-muted-foreground text-xs uppercase tracking-widest font-semibold">{categoryLabels[item.category].label}</p>
+                <span className="text-2xl">{item.emoji}</span>
+                <p className="font-mono text-lg font-bold break-words w-full">{total.toLocaleString()}</p>
+                <p className="text-muted-foreground text-sm leading-tight">{unitLabel}</p>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
 
           <p className="text-muted-foreground text-sm leading-relaxed border-t border-border pt-4">
             Funded by a <span className="text-foreground font-bold">{taxRate}% annual wealth tax</span> on 100 Florida
