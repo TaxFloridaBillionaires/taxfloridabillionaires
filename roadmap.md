@@ -40,5 +40,5 @@
 # Billionaire list refresh (Dec 2026)
 
 - [x] Removed non-residents and the deceased, refreshed fortunes to Forbes Dec 10 2026, homepage count set to 138.
-- [ ] Adding the Forbes-listed Florida billionaires not yet tracked waits on the user answering the open question.
-- [ ] Homepage still shows $1.4T while the tracked list totals $1.28T (Forbes statewide: $1.49T); waits on the user choosing which figure to show.
+- [x] Add the next 48 Forbes-listed Florida billionaires (to 100), each with a checked city and origin.
+- [x] Homepage $1.4T now matches the 100 listed ($1.44T).

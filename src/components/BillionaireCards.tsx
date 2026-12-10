@@ -45,7 +45,7 @@ const BillionaireCard = ({ b, index }: { b: Billionaire; index: number }) => {
           <span className="text-muted-foreground">📍</span>
           <span className="text-foreground">{b.city}, FL</span>
         </div>
-        {!isLocalBorn ? (
+        {b.movedFrom === "Not reported" ? null : !isLocalBorn ? (
           <div className="flex items-center gap-1">
             <span>✈️</span>
             <span className="text-muted-foreground">From {b.movedFrom} ({b.movedYear})</span>

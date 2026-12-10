@@ -9,7 +9,8 @@ interface RichestPeopleProps {
 }
 
 const ranked = [...billionaires].sort((a, b) => b.netWorth - a.netWorth);
-const transplants = ranked.filter((b) => b.movedFrom !== "Born in FL (rare!)").length;
+const HOME_GROWN = ["Born in FL (rare!)", "Florida-based", "Not reported"];
+const transplants = ranked.filter((b) => !HOME_GROWN.includes(b.movedFrom)).length;
 
 const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopleProps) => {
   const isTop26 = variant === "top26";
@@ -113,7 +114,7 @@ const RichestPeople = ({ variant = "richest", showReasons = true }: RichestPeopl
             ${(totalBillionaireWealth / 1000).toFixed(2)} trillion
           </strong>{" "}
           in net worth. {transplants} of these {ranked.length} billionaires moved here
-          from another state — Florida charges no income tax, no estate tax and no inheritance tax.
+          from another state or country — Florida charges no income tax, no estate tax and no inheritance tax.
         </p>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
