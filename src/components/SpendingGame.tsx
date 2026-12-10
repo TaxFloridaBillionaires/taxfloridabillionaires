@@ -18,6 +18,7 @@ import { ImpactCard } from "./ImpactCard";
 import { PosterCard } from "./PosterCard";
 import { ShareActions } from "./ShareActions";
 import { CommunityInput } from "./CommunityInput";
+import { spendingBulkStep } from "@/lib/spendingSteps";
 
 interface SpendingGameProps {
   taxRate: number;
@@ -193,8 +194,7 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
                   const totalCost = item.costPerUnit * qty;
                   const canAfford = remaining >= item.costPerUnit;
 
-                  // Calculate meaningful step
-                  const bigStep = item.costPerUnit < 0.1 ? 100 : item.costPerUnit < 1 ? 10 : 1;
+                  const bigStep = spendingBulkStep(item.costPerUnit, totalBudgetMillions);
 
                   return (
                     <div
