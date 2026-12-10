@@ -2,6 +2,8 @@
 
 # Budget/share card layout
 
+- [x] Google events for Copy link, Save image and Share: verified one queued event per click with tax rate and allocated amount in results and share window; all 34 tests pass. Google report appearance not checked.
+
 - [x] Funded-item tiles fill continuous rows across categories; verified mixed, school and job budgets plus shared-budget edits on desktop, tablet and phone. Share window and poster remain unchanged.
 
 - [x] Keep the sun fixed with a bold downward shine; checked desktop, tablet, phone and reduced motion. All 26 tests pass.

@@ -36,7 +36,12 @@ export function initAnalytics() {
   document.head.appendChild(script);
 }
 
-// SPA route changes: gtag only auto-tracks the initial page load.
+export function trackGoogleEvent(name: string, properties?: Record<string, unknown>) {
+  if (!window.gtag || !measurementId) return;
+  window.gtag("event", name, properties ?? {});
+}
+
+// Page views are sent explicitly by the router.
 export function trackPageView(path: string) {
   if (!window.gtag || !measurementId) return;
   window.gtag("event", "page_view", {

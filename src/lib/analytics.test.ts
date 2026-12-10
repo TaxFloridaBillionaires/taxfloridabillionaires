@@ -51,4 +51,14 @@ describe("Google Analytics command delivery", () => {
     expect(window.dataLayer).toHaveLength(3);
     expect(document.querySelectorAll('script[src*="googletagmanager.com"]')).toHaveLength(1);
   });
+
+  it.each(["copy_link_clicked", "save_image_clicked", "share_clicked"])("queues %s as a Google event", async (name) => {
+    const { initAnalytics, trackGoogleEvent } = await import("./analytics");
+    initAnalytics();
+    trackGoogleEvent(name, { tax_rate: 2, spent: 100 });
+    const event = window.dataLayer?.[3] as IArguments;
+    expect(Object.prototype.toString.call(event)).toBe("[object Arguments]");
+    expect(Array.from(event)).toEqual(["event", name, { tax_rate: 2, spent: 100 }]);
+    expect(window.dataLayer).toHaveLength(4);
+  });
 });

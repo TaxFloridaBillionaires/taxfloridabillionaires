@@ -1,5 +1,7 @@
 # Architecture rules
 
+- ShareActions sends Google click events through analytics.ts while retaining the existing Cloud events, so results and the share dialog use the same tracking without changing dashboard history.
+
 - ImpactCard renders all funded items in one grid, with category labels inside tiles, so category changes never leave empty grid cells.
 
 - ShareActions tracks the active share/save action separately from the mutual exclusion lock, so only the clicked button shows progress in both results and the share dialog.

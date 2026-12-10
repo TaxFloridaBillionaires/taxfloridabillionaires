@@ -3,6 +3,7 @@ import { Check, Download, Link as LinkIcon, Share2 } from "lucide-react";
 import { toBlob } from "html-to-image";
 import { shareText, shareUrl, totalSpent, type Purchases } from "@/lib/budgetShare";
 import { trackEvent } from "@/lib/publicSubmit";
+import { trackGoogleEvent } from "@/lib/analytics";
 import { shortUrlFor } from "@/lib/savedBudgets";
 
 interface ShareActionsProps {
@@ -35,6 +36,7 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const copyLink = async () => {
+    trackGoogleEvent("copy_link_clicked", eventProps);
     trackEvent("tell_a_friend_clicked", eventProps);
     // The short link is saved while the copy is already under way, so Safari still allows it.
     const url = shortUrlFor(taxRate, purchases);
@@ -63,6 +65,7 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
 
   const saveImage = async () => {
     if (!posterRef.current || busy) return;
+    trackGoogleEvent("save_image_clicked", eventProps);
     trackEvent("save_image_clicked", eventProps);
     setActiveAction("save");
     try {
@@ -83,6 +86,7 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
 
   const share = async () => {
     if (busy) return;
+    trackGoogleEvent("share_clicked", eventProps);
     trackEvent("share_clicked", eventProps);
     setActiveAction("share");
     let url = longUrl;
