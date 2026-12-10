@@ -1,5 +1,7 @@
 # Architecture rules
 
+- ShareActions tracks the active share/save action separately from the mutual exclusion lock, so only the clicked button shows progress in both results and the share dialog.
+
 - `HeroSunburst` draws seven curved SVG cutouts and keeps all ray geometry stationary and uses the hero's Framer Motion scroll value only for a bold downward gradient shine; reduced-motion visitors get a static sun, avoiding a WebGL dependency for this decorative effect.
 
 - Spending bulk controls use `src/lib/spendingSteps.ts` to offer 100, 10 or single units based on the full selected budget, so every card follows the same rule.

@@ -22,11 +22,12 @@ const renderPoster = async (node: HTMLElement): Promise<Blob | null> => {
 };
 
 const pill =
-  "inline-flex items-center justify-center gap-2 rounded-full px-5 h-12 font-display text-lg transition-opacity hover:opacity-90 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-full px-5 h-12 font-display text-lg transition-opacity enabled:hover:opacity-90 aria-busy:opacity-60";
 
 export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProps) => {
   const [copied, setCopied] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [activeAction, setActiveAction] = useState<"share" | "save" | null>(null);
+  const busy = activeAction !== null;
 
   const text = shareText(taxRate, purchases);
   const longUrl = shareUrl(taxRate, purchases);
@@ -63,7 +64,7 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
   const saveImage = async () => {
     if (!posterRef.current || busy) return;
     trackEvent("save_image_clicked", eventProps);
-    setBusy(true);
+    setActiveAction("save");
     try {
       const blob = await renderPoster(posterRef.current);
       if (!blob) return;
@@ -76,14 +77,14 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
     } catch (err) {
       console.error("Failed to generate image", err);
     } finally {
-      setBusy(false);
+      setActiveAction(null);
     }
   };
 
   const share = async () => {
     if (busy) return;
     trackEvent("share_clicked", eventProps);
-    setBusy(true);
+    setActiveAction("share");
     let url = longUrl;
     try {
       const [blob, short] = await Promise.all([
@@ -107,16 +108,16 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
         }
       }
     } finally {
-      setBusy(false);
+      setActiveAction(null);
     }
   };
 
   return (
     <div className="flex flex-wrap gap-3">
       {canNativeShare && (
-        <button type="button" onClick={share} disabled={busy} className={`${pill} bg-primary text-primary-foreground`}>
+        <button type="button" onClick={share} disabled={busy} aria-busy={activeAction === "share"} className={`${pill} bg-primary text-primary-foreground`}>
           <Share2 className="w-5 h-5" />
-          Share
+          {activeAction === "share" ? "Sharing…" : "Share"}
         </button>
       )}
       <button
@@ -127,9 +128,9 @@ export const ShareActions = ({ posterRef, purchases, taxRate }: ShareActionsProp
         {copied ? <Check className="w-5 h-5" /> : <LinkIcon className="w-5 h-5" />}
         {copied ? "Copied" : "Copy link"}
       </button>
-      <button type="button" onClick={saveImage} disabled={busy} className={`${pill} bg-secondary text-secondary-foreground`}>
+      <button type="button" onClick={saveImage} disabled={busy} aria-busy={activeAction === "save"} className={`${pill} bg-secondary text-secondary-foreground`}>
         <Download className="w-5 h-5" />
-        {busy ? "Working" : "Save image"}
+        {activeAction === "save" ? "Saving…" : "Save image"}
       </button>
     </div>
   );
