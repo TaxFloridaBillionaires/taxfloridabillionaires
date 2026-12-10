@@ -16,8 +16,9 @@ export function HeroSunburst({ progress }: { progress: MotionValue<number> }) {
   const reducedMotion = useReducedMotion();
   const id = useId().replace(/:/g, "");
   // Move only the light band: the seven cutouts never transform.
-  const sweepStart = useTransform(progress, [0, 0.24], [-1500, 100]);
-  const sweepEnd = useTransform(progress, [0, 0.24], [-1050, 550]);
+  const sweepStart = useTransform(progress, [0, 0.18], [-650, 100]);
+  const sweepEnd = useTransform(progress, [0, 0.18], [-250, 500]);
+  const shineOpacity = useTransform(progress, [0, 0.005], [0, 1]);
 
   return (
     <span className="hero-sun-anchor" aria-hidden="true" data-testid="hero-sunburst">
@@ -37,10 +38,10 @@ export function HeroSunburst({ progress }: { progress: MotionValue<number> }) {
           {rays.map((d, i) => <path key={i} d={d} data-testid="hero-sun-ray" />)}
           <path d={sun} />
         </g>
-        {!reducedMotion && <g fill={`url(#${id}-sweep)`}>
+        {!reducedMotion && <motion.g fill={`url(#${id}-sweep)`} style={{ opacity: shineOpacity }} data-testid="hero-sun-shine-layer">
           {rays.map((d, i) => <path key={i} d={d} />)}
           <path d={sun} />
-        </g>}
+        </motion.g>}
       </motion.svg>
     </span>
   );
