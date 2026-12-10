@@ -16,8 +16,8 @@ export function HeroSunburst({ progress }: { progress: MotionValue<number> }) {
   const reducedMotion = useReducedMotion();
   const id = useId().replace(/:/g, "");
   // Move only the light band: the seven cutouts never transform.
-  const sweepStart = useTransform(progress, [0, 0.18], [-650, 100]);
-  const sweepEnd = useTransform(progress, [0, 0.18], [-250, 500]);
+  const sweepStart = useTransform(progress, [0, 0.18], [-495, 255]);
+  const sweepEnd = useTransform(progress, [0, 0.18], [-405, 345]);
   const shineOpacity = useTransform(progress, [0, 0.005], [0, 1]);
 
   return (
