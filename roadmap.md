@@ -1,5 +1,9 @@
 # Seven-ray headline
 
+# Budget/share card layout
+
+- [ ] Correct budget/share cards stepping down instead of wrapping into rows. Results and share window inspected; awaiting which tiles, buttons or poster items are affected.
+
 - [x] Keep the sun fixed with a bold downward shine; checked desktop, tablet, phone and reduced motion. All 26 tests pass.
 
 - [x] Apply the selected scissor-cut sun; verified seven curved rays, individual fan motion, desktop, tablet, phone and reduced motion.

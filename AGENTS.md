@@ -1,7 +1,5 @@
 # Architecture rules
 
-- Billionaire cards fill their grid row height and fade in without vertical motion so neighboring cards stay aligned while scrolling.
-
 - ShareActions tracks the active share/save action separately from the mutual exclusion lock, so only the clicked button shows progress in both results and the share dialog.
 
 - `HeroSunburst` draws seven curved SVG cutouts and keeps all ray geometry stationary and uses the hero's Framer Motion scroll value only for a bold downward gradient shine; reduced-motion visitors get a static sun, avoiding a WebGL dependency for this decorative effect.
