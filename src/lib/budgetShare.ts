@@ -157,6 +157,17 @@ export const buildStarter = (id: BudgetType, budgetMillions: number): Purchases 
   return purchases;
 };
 
+/** The starter budget the current choices still match exactly, if any. Changing any amount un-picks it. */
+export const matchingStarter = (purchases: Purchases, budgetMillions: number): BudgetType | null => {
+  const chosen = Object.entries(purchases).filter(([, qty]) => qty > 0);
+  if (chosen.length === 0) return null;
+  for (const { id } of starterBudgets) {
+    const built = buildStarter(id, budgetMillions);
+    if (Object.keys(built).length === chosen.length && chosen.every(([itemId, qty]) => built[itemId] === qty)) return id;
+  }
+  return null;
+};
+
 // "1,000 students" -> { multiplier: 1000, label: "students" }; "person" -> { multiplier: 1, label: "person" }
 const parseUnit = (unit: string): { multiplier: number; label: string } => {
   const match = unit.replace(/,/g, "").match(/^(\d+)\s+(.+)$/);

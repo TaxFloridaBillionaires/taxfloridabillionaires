@@ -10,6 +10,7 @@ import {
   shortCodeFrom,
   shortShareUrl,
   impactLines,
+  matchingStarter,
   shareQuery,
   starterBudgets,
   totalSpent,
@@ -139,5 +140,22 @@ describe("impact lines", () => {
     expect(byId.homelessness_program).toBe("600 people");
     expect(byId.medicaid_gap).toBe("2 Medicaid gaps funded");
     expect(lines[0].item.id).toBe("medicaid_gap"); // biggest spend first
+  });
+});
+
+describe("picked starter budget", () => {
+  const budget = budgetMillionsFor(2, WEALTH);
+
+  it("stays picked while the choices are exactly that starter", () => {
+    for (const { id } of starterBudgets) {
+      expect(matchingStarter(buildStarter(id, budget), budget)).toBe(id);
+    }
+  });
+
+  it("is un-picked once an amount changes or everything is cleared", () => {
+    const housing = buildStarter("housing", budget);
+    expect(matchingStarter({ ...housing, affordable_housing: housing.affordable_housing - 1 }, budget)).toBeNull();
+    expect(matchingStarter({ ...housing, public_transit: 1 }, budget)).toBeNull();
+    expect(matchingStarter({}, budget)).toBeNull();
   });
 });

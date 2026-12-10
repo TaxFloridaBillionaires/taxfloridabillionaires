@@ -8,6 +8,7 @@ import {
   budgetTypeCopy,
   buildStarter,
   formatMoney,
+  matchingStarter,
   starterBudgets,
   type BudgetType,
   type Purchases,
@@ -29,6 +30,7 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
   const totalBudgetMillions = budgetMillionsFor(taxRate, totalBillionaireWealth);
   const [purchases, setPurchases] = useState<Purchases>(initialPurchases ?? {});
   const [shareOpen, setShareOpen] = useState(false);
+  const pickedStarter = matchingStarter(purchases, totalBudgetMillions);
   const sharePosterRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [barVisible, setBarVisible] = useState(false);
@@ -159,7 +161,10 @@ export const SpendingGame = ({ taxRate, initialPurchases }: SpendingGameProps) =
               key={starter.id}
               type="button"
               onClick={() => applyStarter(starter.id)}
-              className="rounded-full border-2 border-foreground px-4 h-10 font-display text-base hover:bg-secondary hover:text-secondary-foreground transition-colors"
+              aria-pressed={pickedStarter === starter.id}
+              className={`rounded-full border-2 border-foreground px-4 h-10 font-display text-base hover:bg-secondary hover:text-secondary-foreground transition-colors ${
+                pickedStarter === starter.id ? "bg-secondary text-secondary-foreground" : ""
+              }`}
             >
               {budgetTypeCopy[starter.id].label}
             </button>
